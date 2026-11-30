@@ -240,20 +240,17 @@ class PushToken extends Token {
 
   // --- Key Helpers of either type ---
   PublicKey? get parsedPublicServerKey => usesEcKey
-      ? (publicServerKey == null
-            ? null
-            : _eccParser.deserializeECPublicKey(publicServerKey!))
+      ? _ecOrNull(publicServerKey, _eccParser.deserializeECPublicKey)
       : rsaPublicServerKey;
   PublicKey? get parsedPublicTokenKey => usesEcKey
-      ? (publicTokenKey == null
-            ? null
-            : _eccParser.deserializeECPublicKey(publicTokenKey!))
+      ? _ecOrNull(publicTokenKey, _eccParser.deserializeECPublicKey)
       : rsaPublicTokenKey;
   PrivateKey? get parsedPrivateTokenKey => usesEcKey
-      ? (privateTokenKey == null
-            ? null
-            : _eccParser.deserializeECPrivateKey(privateTokenKey!))
+      ? _ecOrNull(privateTokenKey, _eccParser.deserializeECPrivateKey)
       : rsaPrivateTokenKey;
+
+  static T? _ecOrNull<T>(String? pem, T Function(String pem) parse) =>
+      pem == null ? null : parse(pem);
 
   PushToken withPublicServerKey(PublicKey key) =>
       copyWith(publicServerKey: _serializePublicKey(key));
@@ -388,9 +385,13 @@ class PushToken extends Token {
       serverCapabilities:
           validatedAdditionalData[SERVER_CAPABILITIES] as Capabilities? ??
           validatedMap[CAPABILITIES] as Capabilities?,
+      // A link without capabilities comes from a server that only knows RSA,
+      // so its key_algorithm is ignored.
       keyAlgorithm:
           validatedAdditionalData[KEY_ALGORITHM_CHOSEN] as PushKeyAlgorithm? ??
-          validatedMap[KEY_ALGORITHM] as PushKeyAlgorithm?,
+          (validatedMap[CAPABILITIES] == null
+              ? null
+              : validatedMap[KEY_ALGORITHM] as PushKeyAlgorithm?),
     );
   }
 

@@ -47,6 +47,7 @@ import 'package:privacyidea_authenticator/model/tokens/push_token.dart';
 import 'package:privacyidea_authenticator/model/tokens/token.dart';
 import 'package:privacyidea_authenticator/model/tokens/totp_token.dart';
 import 'package:privacyidea_authenticator/utils/lock_auth.dart';
+import 'package:privacyidea_authenticator/utils/logger.dart';
 import 'package:privacyidea_authenticator/utils/privacyidea_io_client.dart';
 import 'package:privacyidea_authenticator/utils/push_key_utils.dart';
 import 'package:privacyidea_authenticator/utils/riverpod/riverpod_providers/generated_providers/settings_notifier.dart';
@@ -55,6 +56,7 @@ import 'package:privacyidea_authenticator/utils/riverpod/riverpod_providers/stat
 import 'package:privacyidea_authenticator/utils/rsa_utils.dart';
 import 'package:privacyidea_authenticator/utils/utils.dart';
 
+import '../../../../../integration/harness/log_capture.dart';
 import '../../../../../tests_app_wrapper.mocks.dart';
 import '../../../../model/fake_push_server.dart';
 
@@ -1497,7 +1499,12 @@ void _testTokenNotifierFixes() {
         ).thenAnswer((i) async {
           final body = Map<String, String?>.from(i.namedArguments[#body] as Map);
           sentBodies.add(body);
-          final detail = server.enroll(body);
+          final Map<String, dynamic> detail;
+          try {
+            detail = server.enroll(body);
+          } on PushServerRejection catch (e) {
+            return Response(jsonEncode(e.body), e.httpStatus);
+          }
           return Response(
             jsonEncode({
               'detail': {...detail, 'rollout_state': 'enrolled', 'serial': server.serial},
@@ -1508,7 +1515,7 @@ void _testTokenNotifierFixes() {
         });
       });
 
-      Future<PushToken> rollout(PushToken token) async {
+      Future<PushToken> rollout(PushToken token, {bool succeeds = true}) async {
         final container = _container();
         when(mockRepo.loadTokens()).thenAnswer((_) async => [token]);
         final testProvider = tokenProviderOf(
@@ -1518,7 +1525,7 @@ void _testTokenNotifierFixes() {
           firebaseUtils: mockFirebaseUtils,
         );
         await container.read(testProvider.future);
-        expect(await container.read(testProvider.notifier).rolloutPushToken(token), isTrue);
+        expect(await container.read(testProvider.notifier).rolloutPushToken(token), succeeds);
         final state = await container.read(testProvider.future);
         return state.tokens.single as PushToken;
       }
@@ -1603,6 +1610,95 @@ void _testTokenNotifierFixes() {
         expect(server.smartphoneEcPublicKey, isNull);
         expect(rolledOut.rsaPublicServerKey!.modulus, server.keyPair.publicKey.modulus);
         verify(mockRsaUtils.generateRSAKeyPair()).called(1);
+      });
+
+      test('the RSA fallback still answers a link with capabilities with the object', () async {
+        TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
+        addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
+        final token = offeredToken(keyAlgorithm: PushKeyAlgorithm.secp256r1).copyWith(
+          serverCapabilities: () => PushToken.serverCapabilitiesFrom(
+            '{"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
+          ),
+        );
+
+        final rolledOut = await rollout(token);
+
+        expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.rsa4096);
+        expect(server.smartphonePublicKey, isNotNull);
+        expect(server.smartphoneEcPublicKey, isNull);
+        expect(
+          sentBodies.single['capabilities'],
+          '{"decline_reason":true,"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
+        );
+      });
+
+      test('when the RSA fallback fails too, the token is an RSA token that failed key generation', () async {
+        TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
+        addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
+        when(mockRsaUtils.generateRSAKeyPair()).thenThrow(StateError('live-check: no RSA key on this device'));
+        final failed = await rollout(offeredToken(keyAlgorithm: PushKeyAlgorithm.secp256r1), succeeds: false);
+
+        expect(failed.rolloutState, PushTokenRollOutState.generatingRSAKeyPairFailed);
+        expect(failed.keyAlgorithm, PushKeyAlgorithm.rsa4096);
+        expect(failed.privateTokenKey, isNull);
+        expect(sentBodies, isEmpty);
+      });
+
+      test('an unreadable rollout response is not reported as a missing RSA key', () async {
+        final previousPrint = Logger.print;
+        addTearDown(() => Logger.print = previousPrint);
+        final logs = LogCapture.install();
+        when(
+          mockIOClient.doPost(url: anyNamed('url'), body: anyNamed('body'), sslVerify: anyNamed('sslVerify')),
+        ).thenAnswer((_) async => Response('live-check: not json', 200));
+        await rollout(offeredToken(keyAlgorithm: PushKeyAlgorithm.secp256r1), succeeds: false);
+
+        final rolloutErrors = logs.errors.map((e) => '${e.error}').where((e) => e.contains('public key'));
+        expect(rolloutErrors, isNotEmpty, reason: logs.dump());
+        expect(rolloutErrors, everyElement(isNot(contains('RSA'))));
+      });
+
+      PushToken v9Link({String? keyAlgorithm, bool withCapabilities = true}) => PushToken.fromOtpAuthMap({
+        PushToken.VERSION: '1',
+        Token.SERIAL: server.serial,
+        Token.LABEL: 'label',
+        Token.ISSUER: 'issuer',
+        PushToken.ROLLOUT_URL: FakePushServer.url,
+        PushToken.ENROLLMENT_CREDENTIAL: FakePushServer.enrollmentCredential,
+        if (keyAlgorithm != null) PushToken.KEY_ALGORITHM: keyAlgorithm,
+        if (withCapabilities) PushToken.CAPABILITIES: '{"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
+      }, additionalData: {Token.ID: 'id'});
+
+      test('a V9 server that allows only P-256 reads the object form and takes the P-256 key', () async {
+        server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
+
+        final rolledOut = await rollout(v9Link(keyAlgorithm: 'secp256r1'));
+
+        expect(server.appKeyAlgorithms, ['rsa_4096', 'secp256r1']);
+        expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.secp256r1);
+        expect(server.smartphoneEcPublicKey!.Q, (rolledOut.parsedPublicTokenKey as ECPublicKey).Q);
+        expect((rolledOut.parsedPublicServerKey as ECPublicKey).Q, server.ecKeyPair.publicKey.Q);
+      });
+
+      test('a V9 server that allows only RSA enrolls an old link without key_algorithm', () async {
+        server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.rsa4096]);
+
+        final rolledOut = await rollout(v9Link(withCapabilities: false));
+
+        expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.rsa4096);
+        expect(server.smartphonePublicKey, isNotNull);
+        expect(server.appKeyAlgorithms, isNull);
+      });
+
+      test('a V9 server that refuses the RSA fallback leaves the token not rolled out', () async {
+        server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
+        TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
+        addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
+        final failed = await rollout(v9Link(keyAlgorithm: 'secp256r1'), succeeds: false);
+
+        expect(failed.isRolledOut, isFalse);
+        expect(failed.rolloutState, PushTokenRollOutState.sendRSAPublicKeyFailed);
+        expect(server.smartphonePublicKey, isNull);
       });
 
       test('without an offer the token stays RSA', () async {

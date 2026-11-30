@@ -61,7 +61,7 @@ class PushKeyUtils {
   );
 
   /// Reads a base64 SubjectPublicKeyInfo DER. Throws an [ArgumentError] if it
-  /// is not a P-256 key.
+  /// is not a P-256 key or its point is not on the curve.
   ECPublicKey decodePublicKey(String base64Spki) {
     final ECPublicKey key;
     try {
@@ -81,6 +81,17 @@ class PushKeyUtils {
     if (!_p256Names.contains(curve)) {
       throw ArgumentError.value(curve, 'curve', 'Push tokens use P-256 keys');
     }
+    // basic_utils neither checks the curve equation nor reads compressed
+    // points, so a damaged key would only fail later at every signature check.
+    final ecCurve = key.parameters!.curve;
+    final x = key.Q!.x!, y = key.Q!.y!;
+    if (y * y != x * x * x + ecCurve.a! * x + ecCurve.b!) {
+      throw ArgumentError.value(
+        base64Spki,
+        'publicKey',
+        'The point is not on P-256',
+      );
+    }
     return key;
   }
 
@@ -99,7 +110,11 @@ class PushKeyUtils {
 
   /// Whether [derSignature] is a SHA-256/ECDSA signature of [message] by
   /// [publicKey]. False for anything that is not a DER signature.
-  bool verify(ECPublicKey publicKey, Uint8List message, Uint8List derSignature) {
+  bool verify(
+    ECPublicKey publicKey,
+    Uint8List message,
+    Uint8List derSignature,
+  ) {
     final ECSignature signature;
     try {
       signature = CryptoUtils.ecSignatureFromDerBytes(derSignature);

@@ -19,6 +19,7 @@
  */
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pointycastle/export.dart' show ECPublicKey;
@@ -27,6 +28,7 @@ import 'package:privacyidea_authenticator/model/push_request/decline_reason.dart
 import 'package:privacyidea_authenticator/model/push_request/push_capabilities.dart';
 import 'package:privacyidea_authenticator/model/push_request/push_requests.dart';
 import 'package:privacyidea_authenticator/model/tokens/push_token.dart';
+import 'package:privacyidea_authenticator/utils/helpers/base32_helper.dart';
 import 'package:privacyidea_authenticator/utils/helpers/json_canonicalizer.dart';
 import 'package:privacyidea_authenticator/utils/rsa_utils.dart';
 
@@ -584,6 +586,24 @@ void main() {
       expect(server.verifySmartphoneSignature(message, signature!), isTrue);
       expect(
         server.verifySmartphoneSignature('${message}0', signature),
+        isFalse,
+      );
+    });
+
+    test('rejects a poll signature that is not minimal DER', () async {
+      final message = '${token.serial}|2026-11-17T10:00:00.000Z';
+      final der = base32Decode((await rsaUtils.trySignWithToken(token, message))!);
+      // The same r, with a needless leading zero byte, and s.
+      final rLength = der[3];
+      final lenient = Uint8List.fromList([
+        0x30, der[1] + 1, 0x02, rLength + 1, 0x00, //
+        ...der.sublist(4),
+      ]);
+
+      expect(strictDerSignature(der), isNotNull);
+      expect(strictDerSignature(lenient), isNull);
+      expect(
+        server.verifySmartphoneSignature(message, base32Encode(lenient)),
         isFalse,
       );
     });

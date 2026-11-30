@@ -296,14 +296,24 @@ void main() {
     });
 
     group('key algorithm offered by the enrollment link', () {
-      Map<String, dynamic> linkWith([String? keyAlgorithm]) => {
+      // A server that offers key algorithms always sends its capabilities too.
+      Map<String, dynamic> linkWith([String? keyAlgorithm, bool withCapabilities = true]) => {
         PushToken.VERSION: '1',
         Token.SERIAL: testSerial,
         PushToken.ROLLOUT_URL: testUrl.toString(),
         Token.LABEL: 'L',
         Token.ISSUER: 'I',
         if (keyAlgorithm != null) PushToken.KEY_ALGORITHM: keyAlgorithm,
+        if (withCapabilities) PushToken.CAPABILITIES: '{"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
       };
+
+      test('a link without capabilities uses RSA, whatever it offers', () {
+        for (final value in ['secp256r1', 'secp256r1,rsa_4096']) {
+          final token = PushToken.fromOtpAuthMap(linkWith(value, false));
+          expect(token.keyAlgorithm, PushKeyAlgorithm.rsa4096, reason: value);
+          expect(token.serverCapabilities, isNull, reason: value);
+        }
+      });
 
       test('takes the first algorithm of the list the app knows', () {
         final ec = PushToken.fromOtpAuthMap(linkWith('secp256r1,rsa_4096'));

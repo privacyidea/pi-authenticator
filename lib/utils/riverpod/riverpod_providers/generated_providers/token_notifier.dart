@@ -1062,7 +1062,7 @@ class TokenNotifier extends _$TokenNotifier with ResultHandler {
       return rsaUtils.deserializeRSAPublicKeyPKCS1(key);
     } on FormatException catch (e) {
       throw FormatException(
-        'Response body does not contain RSA public key.',
+        'Response body does not contain a public key.',
         e,
       );
     }

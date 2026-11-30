@@ -61,6 +61,31 @@ enum PushServerGeneration {
   /// #5618 phase 2: "read app_capabilities and intersect with
   /// SERVER_PUSH_CAPABILITIES, tailoring the challenge per token".
   tailoring,
+
+  /// privacyidea#2943 (V9): a key algorithm policy decides which smartphone
+  /// keys step 2 takes. The app capabilities are read defensively (object
+  /// form, names array or unreadable, never an error) and not stored.
+  keyAlgorithmPolicy,
+}
+
+/// An error answer of the server, as `{"result": {"status": false, "error":
+/// {...}}}` with an HTTP status.
+class PushServerRejection implements Exception {
+  final int httpStatus;
+  final int code;
+  final String message;
+
+  const PushServerRejection(this.httpStatus, this.code, this.message);
+
+  Map<String, dynamic> get body => {
+    'result': {
+      'status': false,
+      'error': {'code': code, 'message': message},
+    },
+  };
+
+  @override
+  String toString() => 'PushServerRejection($httpStatus, ERR$code: $message)';
 }
 
 /// How a challenge was resolved.
@@ -119,6 +144,15 @@ class FakePushServer {
 
   bool get usesEcdsa => smartphoneEcPublicKey != null;
 
+  /// The key algorithms the policy of a [PushServerGeneration.keyAlgorithmPolicy]
+  /// server allows for the smartphone key.
+  final List<PushKeyAlgorithm> allowedKeyAlgorithms;
+
+  /// The `key_algorithm` values a [PushServerGeneration.keyAlgorithmPolicy]
+  /// server read from the object form of the app capabilities in step 2,
+  /// null when the app sent no object form.
+  List<String>? appKeyAlgorithms;
+
   /// The `app_capabilities` tokeninfo of phase 1, null while nothing was
   /// stored: "a server that consumes later treats an absent set as legacy".
   List<String>? appCapabilities;
@@ -131,6 +165,7 @@ class FakePushServer {
     required this.serial,
     required this.serverCapabilities,
     AsymmetricKeyPair<RSAPublicKey, RSAPrivateKey>? keyPair,
+    this.allowedKeyAlgorithms = const [PushKeyAlgorithm.rsa4096],
   }) : keyPair = keyPair ?? generateShortRsaKeyPair(),
        rsaUtils = const RsaUtils();
 
@@ -173,6 +208,18 @@ class FakePushServer {
     serverCapabilities: capabilities,
   );
 
+  /// A V9 server with a key algorithm policy that allows [allowed].
+  factory FakePushServer.keyAlgorithmPolicy({
+    String serial = 'PIPU0001',
+    Map<String, Object> capabilities = const {'decline_reason': true},
+    List<PushKeyAlgorithm> allowed = PushKeyAlgorithm.values,
+  }) => FakePushServer._(
+    generation: PushServerGeneration.keyAlgorithmPolicy,
+    serial: serial,
+    serverCapabilities: capabilities,
+    allowedKeyAlgorithms: allowed,
+  );
+
   bool get advertises => generation != PushServerGeneration.legacy;
 
   /// #5583 exists because a server that predates it rejects an answer carrying
@@ -180,7 +227,10 @@ class FakePushServer {
   bool get knowsDeclineReason => generation != PushServerGeneration.legacy;
 
   bool get storesAppCapabilities =>
-      generation.index >= PushServerGeneration.storing.index;
+      generation == PushServerGeneration.storing || tailorsPerToken;
+
+  bool get hasKeyAlgorithmPolicy =>
+      generation == PushServerGeneration.keyAlgorithmPolicy;
 
   bool get tailorsPerToken => generation == PushServerGeneration.tailoring;
 
@@ -211,7 +261,22 @@ class FakePushServer {
     // "the pubkey is trust-on-first-use there anyway"
     // The server tells the key type by the pubkey (SubjectPublicKeyInfo).
     final pubkey = requestData['pubkey'] as String;
-    if (_spkiAlgorithm(pubkey) == _ecPublicKeyOid) {
+    final isEcKey = _spkiAlgorithm(pubkey) == _ecPublicKeyOid;
+    if (hasKeyAlgorithmPolicy) {
+      appKeyAlgorithms = _parseObjectKeyAlgorithms(requestData['capabilities']);
+      final keyAlgorithm = isEcKey
+          ? PushKeyAlgorithm.secp256r1
+          : PushKeyAlgorithm.rsa4096;
+      if (!allowedKeyAlgorithms.contains(keyAlgorithm)) {
+        // The token stays in clientwait, the app may try again.
+        throw PushServerRejection(
+          400,
+          905,
+          'The key algorithm ${keyAlgorithm.name} is not allowed.',
+        );
+      }
+    }
+    if (isEcKey) {
       smartphoneEcPublicKey = _ecPublicKeyFromSpki(pubkey);
     } else {
       smartphonePublicKey = rsaUtils.deserializeRSAPublicKeyPKCS8(pubkey);
@@ -266,21 +331,11 @@ class FakePushServer {
     final signature = base32Decode(base32Signature);
     final data = utf8.encode(message);
     if (usesEcdsa) {
-      final asn1.ASN1Sequence der;
-      try {
-        der = asn1.ASN1Parser(signature).nextObject() as asn1.ASN1Sequence;
-      } catch (_) {
-        return false;
-      }
+      final rs = strictDerSignature(signature);
+      if (rs == null) return false;
       final verifier = ECDSASigner(SHA256Digest())
         ..init(false, PublicKeyParameter<ECPublicKey>(smartphoneEcPublicKey!));
-      return verifier.verifySignature(
-        data,
-        ECSignature(
-          (der.elements[0] as asn1.ASN1Integer).valueAsBigInteger,
-          (der.elements[1] as asn1.ASN1Integer).valueAsBigInteger,
-        ),
-      );
+      return verifier.verifySignature(data, ECSignature(rs.$1, rs.$2));
     }
     return rsaUtils.verifyRSASignature(smartphonePublicKey!, data, signature);
   }
@@ -300,6 +355,25 @@ class FakePushServer {
       for (final name in decoded)
         if (name is String) name,
     ];
+  }
+
+  /// V9 reads the app capabilities defensively: the object form
+  /// `{"key_algorithm": {"values": [...]}}`, a names array or something
+  /// unreadable are all accepted and never fail step 2. Only the
+  /// `key_algorithm` values of the object form are kept, for the tests.
+  List<String>? _parseObjectKeyAlgorithms(Object? raw) {
+    try {
+      final decoded = raw is String ? jsonDecode(raw) : raw;
+      if (decoded is! Map) return null;
+      final values = (decoded['key_algorithm'] as Map?)?['values'];
+      if (values is! List) return null;
+      return [
+        for (final name in values)
+          if (name is String) name,
+      ];
+    } catch (_) {
+      return null;
+    }
   }
 
   /// A challenge as it is pushed through firebase or returned when polling.
@@ -425,6 +499,40 @@ class FakePushServer {
       ..add(asn1.ASN1Integer(signature.s));
     return base32Encode(der.encodedBytes);
   }
+}
+
+/// r and s of a DER ECDSA signature, read as strictly as the server's
+/// `cryptography` does: one SEQUENCE of two minimal positive INTEGERs, short
+/// length forms only (a P-256 signature is at most 72 bytes) and nothing
+/// after it. Null for anything else.
+(BigInt, BigInt)? strictDerSignature(Uint8List der) {
+  if (der.length < 8 || der[0] != 0x30 || der[1] != der.length - 2) {
+    return null;
+  }
+  var offset = 2;
+  BigInt? readInteger() {
+    if (offset + 2 > der.length || der[offset] != 0x02) return null;
+    final length = der[offset + 1];
+    final start = offset + 2;
+    if (length == 0 || length > 0x7f || start + length > der.length) {
+      return null;
+    }
+    final content = der.sublist(start, start + length);
+    if (content[0] & 0x80 != 0) return null; // negative
+    if (content[0] == 0 && (length == 1 || content[1] & 0x80 == 0)) {
+      return null; // not minimal
+    }
+    offset = start + length;
+    return content.fold<BigInt>(
+      BigInt.zero,
+      (value, byte) => (value << 8) | BigInt.from(byte),
+    );
+  }
+
+  final r = readInteger();
+  final s = readInteger();
+  if (r == null || s == null || offset != der.length) return null;
+  return (r, s);
 }
 
 /// A P-256 key pair as a smartphone or server of privacyidea#2943 has it.
