@@ -158,6 +158,39 @@ void _testCapabilities() {
         isNot(Capabilities.declared({'a': false})),
       );
     });
+
+    test('fromJson keeps entries this app does not know', () {
+      final capabilities = Capabilities.fromJson(
+        jsonDecode(
+              '{"key_algorithm":{"values":["live-check-alg","secp256r1"]},'
+              '"live-check-feature":true}',
+            )
+            as Map,
+      );
+
+      expect(capabilities.supports('live-check-feature'), isTrue);
+      expect(capabilities.allowedValues('key_algorithm'), {
+        'live-check-alg',
+        'secp256r1',
+      });
+      expect(
+        capabilities.toCanonicalJson(),
+        '{"key_algorithm":{"values":["live-check-alg","secp256r1"]},'
+        '"live-check-feature":true}',
+      );
+    });
+
+    test('fromJson rejects values the capability format cannot represent', () {
+      expect(
+        () => Capabilities.fromJson(jsonDecode('{"a":1}') as Map),
+        throwsFormatException,
+      );
+      expect(
+        () => Capabilities.fromJson(jsonDecode('{"a":{"values":[null]}}') as Map),
+        throwsFormatException,
+      );
+      expect(() => Capabilities.fromJson({1: true}), throwsFormatException);
+    });
   });
 }
 
