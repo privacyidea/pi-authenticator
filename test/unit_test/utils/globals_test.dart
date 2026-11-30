@@ -17,6 +17,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +107,22 @@ void main() {
         expect(de[type]!.single, isNotEmpty);
         expect(de[type]!.single, isNot(en[type]!.single), reason: 'translated');
       }
+    });
+  });
+
+  group('patch notes and app version', () {
+    // The patch notes dialog lists every note newer than the last started
+    // version, without a cap at the app version, so a note above the version
+    // in pubspec.yaml would be shown before its release.
+    test('no patch note is for a version above the app version', () {
+      final line = File('pubspec.yaml').readAsLinesSync().firstWhere((l) => l.startsWith('version:'));
+      final appVersion = Version.parse(RegExp(r'version:\s*(\d+\.\d+\.\d+)').firstMatch(line)!.group(1)!);
+
+      final aboveAppVersion = getLocalizedPatchNotes(
+        AppLocalizationsEn(),
+      ).keys.where((noteVersion) => noteVersion.compareTo(appVersion) > 0);
+
+      expect(aboveAppVersion, isEmpty, reason: 'app version $appVersion');
     });
   });
 }
