@@ -7,6 +7,20 @@ void main() {
 
 void _testTokenVersion() {
   group('Token Version Test', () {
+    group('order', () {
+      test('<= and >= follow the version order', () {
+        const lower = Version(4, 8, 5);
+        const higher = Version(4, 9, 0);
+
+        expect(lower <= higher, isTrue);
+        expect(higher >= lower, isTrue);
+        expect(higher <= lower, isFalse);
+        expect(lower >= higher, isFalse);
+        expect(lower <= lower, isTrue);
+        expect(lower >= lower, isTrue);
+      });
+    });
+
     group('serialzation', () {
       test('toJson', () {
         // Arrange
