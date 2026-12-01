@@ -38,9 +38,11 @@ import 'package:privacyidea_authenticator/model/tokens/push_token.dart';
 import 'package:privacyidea_authenticator/model/tokens/token.dart';
 import 'package:privacyidea_authenticator/model/tokens/totp_token.dart';
 import 'package:privacyidea_authenticator/model/version.dart';
+import 'package:privacyidea_authenticator/utils/logger.dart';
 import 'package:privacyidea_authenticator/utils/push_key_utils.dart';
 import 'package:privacyidea_authenticator/utils/rsa_utils.dart';
 
+import '../../../integration/harness/log_capture.dart';
 import '../fake_push_server.dart';
 
 /// Returns a skip reason unless the bug tests are enabled explicitly.
@@ -496,6 +498,24 @@ void main() {
               .keyTypeName,
           'ECDSA P-256',
         );
+      });
+
+      test('a stored RSA key that cannot be read is named RSA', () {
+        final token = createPush().copyWith(publicTokenKey: 'live-check-not-a-key');
+
+        expect(token.keyTypeName, 'RSA');
+      });
+
+      test('an unknown stored key type loads as RSA and is logged', () {
+        final previousPrint = Logger.print;
+        addTearDown(() => Logger.print = previousPrint);
+        final logs = LogCapture.install();
+        final stored = createPush().toJson()..['keyAlgorithm'] = 'live-check-secp384r1';
+
+        final token = PushToken.fromJson(stored);
+
+        expect(token.keyAlgorithm, PushKeyAlgorithm.rsa4096);
+        expect(logs.warnings.map((e) => e.message), contains(contains('live-check-secp384r1')), reason: logs.dump());
       });
 
       test('a P-256 token keeps its type and keys through json', () {

@@ -654,7 +654,10 @@ class TokenNotifier extends _$TokenNotifier with ResultHandler {
     try {
       final keyPair = await rsaUtils.generateRSAKeyPair();
       return await _updateToken(token, (p) {
-        p = p.withPrivateTokenKey(keyPair.privateKey);
+        // Also here, in case saving the switch to RSA above failed.
+        p = p
+            .copyWith(keyAlgorithm: PushKeyAlgorithm.rsa4096)
+            .withPrivateTokenKey(keyPair.privateKey);
         return p.withPublicTokenKey(keyPair.publicKey);
       });
     } catch (e, s) {

@@ -223,7 +223,19 @@ class PushToken extends Token {
   String? get keyTypeName {
     if (publicTokenKey == null) return null;
     if (usesEcKey) return 'ECDSA P-256';
-    final bits = rsaPublicTokenKey?.modulus?.bitLength;
+    final int? bits;
+    try {
+      bits = rsaPublicTokenKey?.modulus?.bitLength;
+    } catch (e, s) {
+      // The dialog that shows the name must still open with a damaged key.
+      Logger.warning(
+        'The public key of token $serial cannot be read.',
+        error: e,
+        stackTrace: s,
+        verbose: true,
+      );
+      return 'RSA';
+    }
     return bits == null ? 'RSA' : 'RSA $bits';
   }
 
@@ -309,6 +321,16 @@ class PushToken extends Token {
 
   // --- Factories ---
   factory PushToken.fromJson(Map<String, dynamic> json) {
+    final storedKeyAlgorithm = json[KEY_ALGORITHM_CHOSEN];
+    final knownNames = PushKeyAlgorithm.values.map((a) => a.wireName);
+    if (storedKeyAlgorithm != null &&
+        !knownNames.contains(storedKeyAlgorithm)) {
+      Logger.warning(
+        'The stored key algorithm "$storedKeyAlgorithm" is unknown, '
+        'the token is read as RSA 4096.',
+        verbose: true,
+      );
+    }
     final newToken = _$PushTokenFromJson(json);
     final currentRolloutState = switch (newToken.rolloutState) {
       PushTokenRollOutState.rolloutNotStarted =>

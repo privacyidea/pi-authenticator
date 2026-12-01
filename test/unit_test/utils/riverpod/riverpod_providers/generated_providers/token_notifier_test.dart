@@ -1612,6 +1612,27 @@ void _testTokenNotifierFixes() {
         verify(mockRsaUtils.generateRSAKeyPair()).called(1);
       });
 
+      test('the RSA fallback keeps its key type when saving the switch to RSA fails', () async {
+        TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
+        addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
+        var refused = false;
+        when(mockRepo.saveOrReplaceToken(any)).thenAnswer((i) async {
+          final saved = i.positionalArguments.first as PushToken;
+          if (!refused && saved.keyAlgorithm == PushKeyAlgorithm.rsa4096 && saved.privateTokenKey == null) {
+            refused = true;
+            return false;
+          }
+          return true;
+        });
+
+        final rolledOut = await rollout(offeredToken(keyAlgorithm: PushKeyAlgorithm.secp256r1));
+
+        expect(refused, isTrue);
+        expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.rsa4096);
+        expect(rolledOut.rolloutState, PushTokenRollOutState.rolloutComplete);
+        expect(server.smartphonePublicKey, isNotNull);
+      });
+
       test('the RSA fallback still answers a link with capabilities with the object', () async {
         TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
         addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
