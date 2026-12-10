@@ -93,7 +93,7 @@ class RsaUtils {
       throw ArgumentError.value(
         algorithm.identifier,
         'algorithm.identifier',
-        'Identifier of algorgorithm does not math identifier of RSA '
+        'Identifier of algorithm does not match identifier of RSA '
             '(1.2.840.113549.1.1.1).',
       );
     }

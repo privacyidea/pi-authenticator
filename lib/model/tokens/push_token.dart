@@ -100,7 +100,7 @@ class PushToken extends Token {
     KEY_ALGORITHM: OptionalObjectValidator<PushKeyAlgorithm>(
       transformer: (v) => v is PushKeyAlgorithm
           ? v
-          : PushKeyAlgorithm.firstSupported(v as String?)!,
+          : PushKeyAlgorithm.firstSupported(v as String?),
     ),
     // Never throws: a parameter that is present marks a server that knows
     // capabilities, even when its content cannot be read.

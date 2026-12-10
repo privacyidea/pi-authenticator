@@ -359,6 +359,19 @@ void main() {
         }
       });
 
+      test('a list without a known algorithm falls back to RSA without a failed transform', () {
+        final previousPrint = Logger.print;
+        addTearDown(() => Logger.print = previousPrint);
+        final logs = LogCapture.install();
+
+        for (final value in ['live-check-unknown', '']) {
+          final token = PushToken.fromOtpAuthMap(linkWith(value));
+          expect(token.keyAlgorithm, PushKeyAlgorithm.rsa4096, reason: value);
+        }
+
+        expect(logs.contains('Failed to transform value'), isFalse, reason: logs.dump());
+      });
+
       test(
         'the chosen key algorithm survives a template round trip and the link wish does not override it',
         () {

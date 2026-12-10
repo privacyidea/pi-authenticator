@@ -21,7 +21,7 @@ void _testTokenVersion() {
       });
     });
 
-    group('serialzation', () {
+    group('serialization', () {
       test('toJson', () {
         // Arrange
         const version = Version(1, 2, 3);
