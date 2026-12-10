@@ -149,6 +149,22 @@ void main() {
       expect(entries.single, startsWith('[ERROR]'));
     });
 
+    test('the same error is written each time it comes', () async {
+      final stack = StackTrace.fromString(
+        '#0      repeated (file:///a.dart:1:1)',
+      );
+      for (var i = 0; i < 3; i++) {
+        Logger.error(
+          'repeated-marker',
+          error: const FormatException('repeated'),
+          stackTrace: stack,
+          name: 'test',
+        );
+      }
+
+      expect(await logFile.entriesContaining('repeated-marker'), hasLength(3));
+    });
+
     test('an info is not written without verbose logging', () async {
       Logger.info('info-marker', name: 'test');
 

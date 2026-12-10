@@ -6,6 +6,21 @@
  - Push token enrollment now tells the server which key algorithms the app supports
  - Push token enrollment now fails right away when the server sends a damaged ECDSA key
 
+## [4.8.2] - Unreleased
+ - Added a "Home widget" entry to the settings to put a token on the home screen, the token list lets you link a token, or remove it from its widget
+ - A token can now be on the home screen only once
+ - The home widget asks for confirmation before a locked token is linked, because its code is only shown in the app
+ - Fixed the code shown in the home widget being blurry
+ - Fixed the home widget keeping the old name of a renamed token
+ - Fixed the missing action icon of Steam tokens in the home widget
+ - Fixed a home widget showing an error after its token was deleted, it now asks to link a token again
+ - Fixed data of removed home widgets staying on the device
+ - Fixed the code of a locked token being masked again without a way to show it, when the token was unlocked while its code was visible
+ - The app icon on Android now has a blue background instead of a white one
+ - Fixed pages opened from a link, like the token import, not reacting to taps while an introduction hint was shown
+ - Fixed Google Authenticator exports failing to import entries whose name contains "?" or "#"
+ - Fixed the same error message being shown over and over when an error repeats in quick succession, as with the QR scanner on iOS when the app was briefly put in the background
+
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token
  - Fixed HOTP counter increments getting lost when codes are generated in quick succession
