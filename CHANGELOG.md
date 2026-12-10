@@ -13,6 +13,7 @@
  - The app icon on Android now has a blue background instead of a white one
  - Fixed pages opened from a link, like the token import, not reacting to taps while an introduction hint was shown
  - Fixed Google Authenticator exports failing to import entries whose name contains "?" or "#"
+ - Fixed the same error message being shown over and over when an error repeats in quick succession, as with the QR scanner on iOS when the app was briefly put in the background
 
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token

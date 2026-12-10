@@ -129,10 +129,16 @@ class Logger {
   String? _logPath;
   bool _enableLoggingToFile = false;
   bool _flutterIsRunning = false;
+  String? _lastSnackbarError;
+  DateTime? _lastSnackbarErrorTime;
 
   String get _filename => 'logfile.txt';
   String? get _fullPath => _logPath != null ? '$_logPath/$_filename' : null;
   static bool _verboseLogging = false;
+
+  /// How long after an error the same error shows no snackbar again.
+  @visibleForTesting
+  static Duration snackbarRepeatWindow = const Duration(seconds: 5);
 
   /// Size the log file may reach before its oldest entries are dropped.
   ///
@@ -351,7 +357,7 @@ class Logger {
       );
     }
     _logToFile(errorString);
-    _showErrorSnackbar();
+    if (!_repeatsLastError(error ?? message, stackTrace)) _showErrorSnackbar();
     StackTrace? stackTraceObject;
     if (stackTrace is StackTrace) {
       stackTraceObject = stackTrace;
@@ -364,6 +370,24 @@ class Logger {
       stackTrace: stackTraceObject,
       name: name,
     );
+  }
+
+  /// Whether the same error came from the same place less than
+  /// [snackbarRepeatWindow] before, so its snackbar is already on screen.
+  ///
+  /// A plugin can throw the same error for every camera frame, and one
+  /// snackbar of about 4 seconds each would cover the screen for minutes.
+  /// Every call starts the window again, so such a flood shows one snackbar.
+  bool _repeatsLastError(Object? error, dynamic stackTrace) {
+    final topFrame = stackTrace?.toString().trimLeft().split('\n').first ?? '';
+    final key = '$error\n$topFrame';
+    final now = DateTime.now();
+    final repeats =
+        key == _lastSnackbarError &&
+        now.difference(_lastSnackbarErrorTime!) < snackbarRepeatWindow;
+    _lastSnackbarError = key;
+    _lastSnackbarErrorTime = now;
+    return repeats;
   }
 
   Future<void> _logToFile(String fileMessage) async {
