@@ -208,7 +208,7 @@ class FakePushServer {
     serverCapabilities: capabilities,
   );
 
-  /// A V9 server with a key algorithm policy that allows [allowed].
+  /// A server with a key algorithm policy that allows [allowed].
   factory FakePushServer.keyAlgorithmPolicy({
     String serial = 'PIPU0001',
     Map<String, Object> capabilities = const {'decline_reason': true},
@@ -357,10 +357,11 @@ class FakePushServer {
     ];
   }
 
-  /// V9 reads the app capabilities defensively: the object form
-  /// `{"key_algorithm": {"values": [...]}}`, a names array or something
-  /// unreadable are all accepted and never fail step 2. Only the
-  /// `key_algorithm` values of the object form are kept, for the tests.
+  /// A server with a key algorithm policy reads the app capabilities
+  /// defensively: the object form `{"key_algorithm": {"values": [...]}}`, a
+  /// names array or something unreadable are all accepted and never fail
+  /// step 2. Only the `key_algorithm` values of the object form are kept, for
+  /// the tests.
   List<String>? _parseObjectKeyAlgorithms(Object? raw) {
     try {
       final decoded = raw is String ? jsonDecode(raw) : raw;

@@ -1689,7 +1689,7 @@ void _testTokenNotifierFixes() {
         if (withCapabilities) PushToken.CAPABILITIES: '{"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
       }, additionalData: {Token.ID: 'id'});
 
-      test('a V9 server that allows only P-256 reads the object form and takes the P-256 key', () async {
+      test('a server with a key algorithm policy that allows only P-256 reads the object form and takes the P-256 key', () async {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
 
         final rolledOut = await rollout(v9Link(keyAlgorithm: 'secp256r1'));
@@ -1700,7 +1700,7 @@ void _testTokenNotifierFixes() {
         expect((rolledOut.parsedPublicServerKey as ECPublicKey).Q, server.ecKeyPair.publicKey.Q);
       });
 
-      test('a V9 server that allows only RSA enrolls an old link without key_algorithm', () async {
+      test('a server with a key algorithm policy that allows only RSA enrolls an old link without key_algorithm', () async {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.rsa4096]);
 
         final rolledOut = await rollout(v9Link(withCapabilities: false));
@@ -1710,7 +1710,7 @@ void _testTokenNotifierFixes() {
         expect(server.appKeyAlgorithms, isNull);
       });
 
-      test('a V9 server that refuses the RSA fallback leaves the token not rolled out', () async {
+      test('a server with a key algorithm policy that refuses the RSA fallback leaves the token not rolled out', () async {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
         TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
         addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
