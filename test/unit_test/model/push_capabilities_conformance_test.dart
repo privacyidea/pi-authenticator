@@ -317,7 +317,7 @@ void main() {
     });
   });
 
-  group('privacyidea#2943 V9', () {
+  group('capabilities at enrollment', () {
     test('the enrollment announcement names the key algorithms the app can create', () {
       expect(
         appEnrollmentCapabilities.toCanonicalJson(),

@@ -1457,7 +1457,6 @@ void _testTokenNotifierFixes() {
       });
     });
 
-    // privacyidea#2943: the enrollment link offers key_algorithm=secp256r1.
     group('rollout with a P-256 key', () {
       late FakePushServer server;
       late MockTokenRepository mockRepo;

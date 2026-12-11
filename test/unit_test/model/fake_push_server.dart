@@ -62,7 +62,7 @@ enum PushServerGeneration {
   /// SERVER_PUSH_CAPABILITIES, tailoring the challenge per token".
   tailoring,
 
-  /// privacyidea#2943 (V9): a key algorithm policy decides which smartphone
+  /// A key algorithm policy decides which smartphone
   /// keys step 2 takes. The app capabilities are read defensively (object
   /// form, names array or unreadable, never an error) and not stored.
   keyAlgorithmPolicy,
@@ -133,7 +133,7 @@ class FakePushServer {
 
   RSAPublicKey? smartphonePublicKey;
 
-  /// The P-256 key of a smartphone that enrolled with ECDSA (privacyidea#2943).
+  /// The P-256 key of a smartphone that enrolled with ECDSA.
   /// The server key then is a P-256 key as well and every signature in both
   /// directions is SHA-256/ECDSA, DER encoded, base32.
   ECPublicKey? smartphoneEcPublicKey;
@@ -535,7 +535,6 @@ class FakePushServer {
   return (r, s);
 }
 
-/// A P-256 key pair as a smartphone or server of privacyidea#2943 has it.
 AsymmetricKeyPair<ECPublicKey, ECPrivateKey> generateP256KeyPair() {
   final pair = CryptoUtils.generateEcKeyPair(curve: 'secp256r1');
   return AsymmetricKeyPair(

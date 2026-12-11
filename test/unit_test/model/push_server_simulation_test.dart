@@ -528,8 +528,6 @@ void main() {
     });
   });
 
-  // privacyidea#2943: a token enrolled with a P-256 key gets a P-256 server
-  // key, and every signature in both directions is SHA-256/ECDSA, DER, base32.
   group('Server with a P-256 token key', () {
     late FakePushServer server;
     late PushToken token;
