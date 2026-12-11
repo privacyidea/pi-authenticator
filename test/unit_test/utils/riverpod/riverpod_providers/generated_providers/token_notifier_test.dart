@@ -1042,9 +1042,6 @@ void _testTokenNotifier() {
       expect(state, isNotNull);
       expect(state.tokens, after);
 
-      // privacyidea#5618 phase 1: "App includes a capabilities JSON array
-      // (e.g. ["decline_reason"]) in the enrollment finalize request
-      // (serial + fbtoken + pubkey)."
       final body =
           verify(
                 mockIOClient.doPost(
@@ -1112,8 +1109,6 @@ void _testTokenNotifier() {
         isTrue,
       );
 
-      // privacyidea#5618 phase 2: "Refresh the stored set from the
-      // already-signed poll / fbtoken-update channel".
       final body =
           verify(
                 mockIOClient.doPost(
@@ -1678,7 +1673,7 @@ void _testTokenNotifierFixes() {
         expect(rolloutErrors, everyElement(isNot(contains('RSA'))));
       });
 
-      PushToken v9Link({String? keyAlgorithm, bool withCapabilities = true}) => PushToken.fromOtpAuthMap({
+      PushToken keyAlgorithmPolicyLink({String? keyAlgorithm, bool withCapabilities = true}) => PushToken.fromOtpAuthMap({
         PushToken.VERSION: '1',
         Token.SERIAL: server.serial,
         Token.LABEL: 'label',
@@ -1692,7 +1687,7 @@ void _testTokenNotifierFixes() {
       test('a server with a key algorithm policy that allows only P-256 reads the object form and takes the P-256 key', () async {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
 
-        final rolledOut = await rollout(v9Link(keyAlgorithm: 'secp256r1'));
+        final rolledOut = await rollout(keyAlgorithmPolicyLink(keyAlgorithm: 'secp256r1'));
 
         expect(server.appKeyAlgorithms, ['rsa_4096', 'secp256r1']);
         expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.secp256r1);
@@ -1703,7 +1698,7 @@ void _testTokenNotifierFixes() {
       test('a server with a key algorithm policy that allows only RSA enrolls an old link without key_algorithm', () async {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.rsa4096]);
 
-        final rolledOut = await rollout(v9Link(withCapabilities: false));
+        final rolledOut = await rollout(keyAlgorithmPolicyLink(withCapabilities: false));
 
         expect(rolledOut.keyAlgorithm, PushKeyAlgorithm.rsa4096);
         expect(server.smartphonePublicKey, isNotNull);
@@ -1714,7 +1709,7 @@ void _testTokenNotifierFixes() {
         server = FakePushServer.keyAlgorithmPolicy(allowed: [PushKeyAlgorithm.secp256r1]);
         TokenNotifier.pushKeyUtils = const _FailingPushKeyUtils();
         addTearDown(() => TokenNotifier.pushKeyUtils = const PushKeyUtils());
-        final failed = await rollout(v9Link(keyAlgorithm: 'secp256r1'), succeeds: false);
+        final failed = await rollout(keyAlgorithmPolicyLink(keyAlgorithm: 'secp256r1'), succeeds: false);
 
         expect(failed.isRolledOut, isFalse);
         expect(failed.rolloutState, PushTokenRollOutState.sendRSAPublicKeyFailed);
@@ -2278,7 +2273,7 @@ void _testTokenNotifierShowHide() {
 
     final eyeThenUnlockId = _id('eyeThenUnlock');
     _fakeTest(
-      'issue 564: unlocking a token that was shown with the eye is not hidden by the running timer',
+      'unlocking a token that was shown with the eye is not hidden by the running timer',
       tokens: [_hotp(eyeThenUnlockId).copyWith(isLocked: true, isHidden: true)],
       (env) {
         final token = env.tokenOf(eyeThenUnlockId) as HOTPToken;

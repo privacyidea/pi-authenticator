@@ -18,15 +18,16 @@
  * limitations under the License.
  */
 
-/// A privacyIDEA push endpoint, derived from privacyidea#5618 (and the #5590
-/// state it describes). Every behaviour below carries the sentence it
-/// implements, so a change to the issue can be traced to a change here.
+/// A privacyIDEA push endpoint, modelled on the push capability rollout
+/// planned for the privacyIDEA server. Every behaviour below carries the
+/// sentence of that plan it implements, so a change to the plan can be traced
+/// to a change here.
 ///
-/// Two things are not stated in the issue and are marked where they are used:
+/// Two things are not stated in the plan and are marked where they are used:
 /// the part of the challenge sign string after `{nonce}|{url}|{serial}|`, which
 /// predates the feature and is taken from the app as it was before it, and the
 /// shape of the capability sign document, which is the reference vector of the
-/// app facing description of #5583.
+/// app facing description of the decline reason.
 library;
 
 import 'dart:convert';
@@ -45,20 +46,20 @@ import 'package:privacyidea_authenticator/utils/helpers/json_canonicalizer.dart'
 import 'package:privacyidea_authenticator/utils/push_key_utils.dart';
 import 'package:privacyidea_authenticator/utils/rsa_utils.dart';
 
-/// The server versions the issue distinguishes.
+/// The privacyIDEA server versions the fake can stand in for.
 enum PushServerGeneration {
-  /// Before #5590. Knows neither the advertisement nor `decline_reason`.
+  /// Before the capability advertisement. Knows neither the advertisement nor `decline_reason`.
   legacy,
 
-  /// #5590: "every challenge carries a capabilities field plus a detached,
+  /// Advertises its capabilities: "every challenge carries a capabilities field plus a detached,
   /// nonce-bound signature (capabilities_signature)".
   advertising,
 
-  /// #5618 phase 1: "Server parses it defensively and stores it in tokeninfo
+  /// Stores the app capabilities: "Server parses it defensively and stores it in tokeninfo
   /// (e.g. app_capabilities) but does not branch on it yet - store-and-ignore."
   storing,
 
-  /// #5618 phase 2: "read app_capabilities and intersect with
+  /// Tailors the challenge per token: "read app_capabilities and intersect with
   /// SERVER_PUSH_CAPABILITIES, tailoring the challenge per token".
   tailoring,
 
@@ -153,8 +154,8 @@ class FakePushServer {
   /// null when the app sent no object form.
   List<String>? appKeyAlgorithms;
 
-  /// The `app_capabilities` tokeninfo of phase 1, null while nothing was
-  /// stored: "a server that consumes later treats an absent set as legacy".
+  /// The `app_capabilities` tokeninfo a [PushServerGeneration.storing] server
+  /// keeps, null while nothing was stored: "a server that consumes later treats an absent set as legacy".
   List<String>? appCapabilities;
 
   final Map<String, _Challenge> _challenges = {};
@@ -222,8 +223,8 @@ class FakePushServer {
 
   bool get advertises => generation != PushServerGeneration.legacy;
 
-  /// #5583 exists because a server that predates it rejects an answer carrying
-  /// a field it does not expect.
+  /// A server without decline reasons rejects an answer carrying a field it
+  /// does not expect.
   bool get knowsDeclineReason => generation != PushServerGeneration.legacy;
 
   bool get storesAppCapabilities =>
@@ -396,7 +397,7 @@ class FakePushServer {
       'serial': serial,
     };
 
-    // Not from the issue: everything after `{nonce}|{url}|{serial}|` predates
+    // Not from the plan: everything after `{nonce}|{url}|{serial}|` predates
     // the feature. "with conditional |segment appends for require_presence".
     var signedData =
         '$nonce|$url|$serial|$question|$title|${sslVerify ? '1' : '0'}';
@@ -413,7 +414,7 @@ class FakePushServer {
     // capabilities are appended after the main signature was built.
     final advertised = advertise ?? advertisedCapabilities;
     if (advertises && advertised.isNotEmpty || advertise != null) {
-      // #5583: the value is a json string because firebase payload values have
+      // The value is a json string because firebase payload values have
       // to be strings.
       data['capabilities'] = jsonEncode(advertised);
       // "detached, nonce-bound signature" over canonical json (RFC 8785 / JCS).

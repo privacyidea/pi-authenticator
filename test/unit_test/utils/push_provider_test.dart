@@ -104,9 +104,8 @@ void main() {
       },
     );
 
-    // privacyidea#5618 phase 2: "Refresh the stored set from the already-signed
-    // poll / fbtoken-update channel so it stays current after app upgrades - no
-    // new endpoint."
+    // The poll refreshes the capabilities the server keeps, so they stay
+    // current after an app upgrade without a new endpoint.
     test('reports the app capabilities along with the poll', () async {
       await PushProvider(
         ioClient: mockIOClient,

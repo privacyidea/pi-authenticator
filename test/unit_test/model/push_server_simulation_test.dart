@@ -144,7 +144,7 @@ void main() {
       token = enroll(server);
     });
 
-    test('does not store the announcement yet, phase 1 is not there', () {
+    test('does not store the announcement yet', () {
       expect(server.appCapabilities, isNull);
     });
 
@@ -192,7 +192,7 @@ void main() {
     });
   });
 
-  group('Server storing the announcement (#5618 phase 1)', () {
+  group('Server storing the announcement', () {
     test('stores the reported names', () {
       final server = FakePushServer.storing();
       enroll(server);
@@ -233,7 +233,7 @@ void main() {
     });
   });
 
-  group('Server tailoring per token (#5618 phase 2)', () {
+  group('Server tailoring per token', () {
     test('advertises what both sides have', () {
       final server = FakePushServer.tailoring();
       final token = enroll(server);
