@@ -58,8 +58,8 @@ class OptionalObjectValidator<T extends Object> extends BaseValidator<T?> {
 
   @override
   bool valueIsAllowed(value, name) {
-    if (value == null) return true;
+    if (value == null || allowedValues == null) return true;
     final val = transform(value, name);
-    return val == null || (allowedValues?.call(val) ?? true);
+    return val == null || allowedValues!(val);
   }
 }

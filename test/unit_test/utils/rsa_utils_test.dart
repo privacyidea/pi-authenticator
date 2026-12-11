@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:asn1lib/asn1lib.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +117,28 @@ void _testSerializingRSAKeys() {
         serializedPublicKey,
       );
     }, timeout: const Timeout(Duration(seconds: 60)));
+
+    test('a key of another algorithm is refused with a readable message', () {
+      final algorithm = ASN1Sequence()
+        ..add(ASN1ObjectIdentifier.fromComponentString('1.2.840.10045.2.1'))
+        ..add(ASN1ObjectIdentifier.fromComponentString('1.2.840.10045.3.1.7'));
+      final ecPublicKey = ASN1Sequence()
+        ..add(algorithm)
+        ..add(ASN1BitString(Uint8List(65)..[0] = 0x04));
+      final encoded = base64.encode(ecPublicKey.encodedBytes);
+
+      expect(
+        () => rsaUtils.deserializeRSAPublicKeyPKCS8(encoded),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Identifier of algorithm does not match identifier of RSA '
+                '(1.2.840.113549.1.1.1).',
+          ),
+        ),
+      );
+    });
   });
 
   group('Serialize RSA private keys', () {

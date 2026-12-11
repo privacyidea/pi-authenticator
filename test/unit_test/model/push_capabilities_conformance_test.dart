@@ -18,8 +18,9 @@
  * limitations under the License.
  */
 
-/// Each test pins one statement of privacyidea#5618 (and the #5590 state it
-/// describes) that the app has to fulfil. The quoted lines are from the issue.
+/// Each test pins one statement of the push capability rollout planned for
+/// the privacyIDEA server that the app has to fulfil. The quoted lines are
+/// from that plan.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +42,7 @@ void main() {
     token = enrollAgainst(server);
   });
 
-  group('#5590, the state the app has to consume', () {
+  group('capability advertisement, the state the app has to consume', () {
     // "every challenge carries a capabilities field plus a detached,
     //  nonce-bound signature (capabilities_signature)"
     test('both fields are read under the names the server uses', () {
@@ -180,7 +181,7 @@ void main() {
     );
   });
 
-  group('5583 verification rules', () {
+  group('capability signature verification rules', () {
     test(
       'the signed input is the canonical form of capabilities and nonce',
       () {
@@ -270,7 +271,7 @@ void main() {
     });
   });
 
-  group('#5618 phase 1', () {
+  group('storing the app capabilities', () {
     // "App includes a capabilities JSON array (e.g. ["decline_reason"]) [...]
     //  Vocabulary is the shared PushCapability value set."
     // The request body itself is pinned in token_notifier_test.dart.
@@ -291,7 +292,7 @@ void main() {
 
     // "Server parses it defensively and stores it in tokeninfo
     //  (e.g. app_capabilities) but does not branch on it yet"
-    test('a phase 1 server stores the names without acting on them', () {
+    test('a storing server keeps the names without acting on them', () {
       final server = FakePushServer.storing();
       enrollAgainst(server);
 
@@ -300,7 +301,7 @@ void main() {
     });
   });
 
-  group('#5618 phase 2', () {
+  group('tailoring per token', () {
     // "read app_capabilities and intersect with SERVER_PUSH_CAPABILITIES,
     //  tailoring the challenge per token"
     test('the challenge carries the intersection of both sides', () {
@@ -314,6 +315,36 @@ void main() {
       ).capabilitiesOf(tailoredToken);
 
       expect(advertised.names, ['decline_reason']);
+    });
+  });
+
+  group('capabilities at enrollment', () {
+    test('the enrollment announcement names the key algorithms the app can create', () {
+      expect(
+        appEnrollmentCapabilities.toCanonicalJson(),
+        '{"decline_reason":true,"key_algorithm":{"values":["rsa_4096","secp256r1"]}}',
+      );
+      expect(
+        appPushCapabilities.names,
+        ['decline_reason'],
+        reason: 'poll and firebase token updates keep the names array',
+      );
+    });
+
+    test('capabilities of the enrollment link are never used for a challenge', () {
+      final server = FakePushServer.legacy();
+      final token = enrollAgainst(server).copyWith(
+        serverCapabilities: () => Capabilities.fromJson({'decline_reason': true}),
+      );
+      final request = PushRequestFactory.fromMessageData(
+        server.createChallenge(),
+      ).dynamicCopyWith(
+        accepted: () => false,
+        declineReason: () => DeclineReason.unknownTrigger,
+      );
+
+      expect(request.capabilitiesOf(token), Capabilities.none);
+      expect(request.negotiatedDeclineReason(token), isNull);
     });
   });
 }

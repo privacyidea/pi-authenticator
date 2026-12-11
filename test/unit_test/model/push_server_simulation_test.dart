@@ -18,12 +18,17 @@
  * limitations under the License.
  */
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pointycastle/export.dart' show ECPublicKey;
 import 'package:privacyidea_authenticator/model/capabilities/capabilities.dart';
 import 'package:privacyidea_authenticator/model/push_request/decline_reason.dart';
 import 'package:privacyidea_authenticator/model/push_request/push_capabilities.dart';
 import 'package:privacyidea_authenticator/model/push_request/push_requests.dart';
 import 'package:privacyidea_authenticator/model/tokens/push_token.dart';
+import 'package:privacyidea_authenticator/utils/helpers/base32_helper.dart';
 import 'package:privacyidea_authenticator/utils/helpers/json_canonicalizer.dart';
 import 'package:privacyidea_authenticator/utils/rsa_utils.dart';
 
@@ -139,7 +144,7 @@ void main() {
       token = enroll(server);
     });
 
-    test('does not store the announcement yet, phase 1 is not there', () {
+    test('does not store the announcement yet', () {
       expect(server.appCapabilities, isNull);
     });
 
@@ -187,7 +192,7 @@ void main() {
     });
   });
 
-  group('Server storing the announcement (#5618 phase 1)', () {
+  group('Server storing the announcement', () {
     test('stores the reported names', () {
       final server = FakePushServer.storing();
       enroll(server);
@@ -228,7 +233,7 @@ void main() {
     });
   });
 
-  group('Server tailoring per token (#5618 phase 2)', () {
+  group('Server tailoring per token', () {
     test('advertises what both sides have', () {
       final server = FakePushServer.tailoring();
       final token = enroll(server);
@@ -518,6 +523,127 @@ void main() {
 
       expect(
         PushRequestFactory.fromMessageData(data).verifySignature(token),
+        isFalse,
+      );
+    });
+  });
+
+  group('Server with a P-256 token key', () {
+    late FakePushServer server;
+    late PushToken token;
+
+    setUp(() {
+      server = FakePushServer.advertising();
+      token = enroll(server, ecdsa: true);
+    });
+
+    test('takes the P-256 key and answers with a P-256 key', () {
+      expect(server.smartphoneEcPublicKey, isNotNull);
+      expect(server.smartphonePublicKey, isNull);
+      expect(token.parsedPublicServerKey, isA<ECPublicKey>());
+      expect(
+        (token.parsedPublicServerKey as ECPublicKey).Q,
+        server.ecKeyPair.publicKey.Q,
+      );
+    });
+
+    test('accepts a confirmed challenge signed by the app', () async {
+      final data = server.createChallenge();
+      final request = PushRequestFactory.fromMessageData(
+        data,
+      ).dynamicCopyWith(accepted: () => true);
+
+      final result = await answer(server, token, request);
+
+      expect(result.result, isTrue);
+      expect(
+        server.sessionOf(data['nonce'] as String),
+        ChallengeSession.answered,
+      );
+    });
+
+    test('accepts a decline signed by the app', () async {
+      final data = server.createChallenge();
+      final request = PushRequestFactory.fromMessageData(data).dynamicCopyWith(
+        accepted: () => false,
+        declineReason: () => DeclineReason.unknownTrigger,
+      );
+
+      final result = await answer(server, token, request);
+
+      expect(result.result, isTrue);
+      expect(result.session, ChallengeSession.declined);
+    });
+
+    test('accepts the poll signature of the app', () async {
+      // pollForChallenge signs '{serial}|{timestamp}'.
+      final message = '${token.serial}|2026-11-17T10:00:00.000Z';
+      final signature = await rsaUtils.trySignWithToken(token, message);
+
+      expect(signature, isNotNull);
+      expect(server.verifySmartphoneSignature(message, signature!), isTrue);
+      expect(
+        server.verifySmartphoneSignature('${message}0', signature),
+        isFalse,
+      );
+    });
+
+    test('rejects a poll signature that is not minimal DER', () async {
+      final message = '${token.serial}|2026-11-17T10:00:00.000Z';
+      final der = base32Decode((await rsaUtils.trySignWithToken(token, message))!);
+      // The same r, with a needless leading zero byte, and s.
+      final rLength = der[3];
+      final lenient = Uint8List.fromList([
+        0x30, der[1] + 1, 0x02, rLength + 1, 0x00, //
+        ...der.sublist(4),
+      ]);
+
+      expect(strictDerSignature(der), isNotNull);
+      expect(strictDerSignature(lenient), isNull);
+      expect(
+        server.verifySmartphoneSignature(message, base32Encode(lenient)),
+        isFalse,
+      );
+    });
+
+    test('sends a challenge and capabilities the app accepts', () {
+      final request = PushRequestFactory.fromMessageData(
+        server.createChallenge(),
+      );
+
+      expect(request.verifySignature(token), isTrue);
+      expect(
+        request.capabilitiesOf(token).supports(PushCapability.declineReason),
+        isTrue,
+      );
+    });
+
+    test('a manipulated challenge is rejected', () {
+      final data = server.createChallenge()..['question'] = 'Pay 1000 EUR?';
+
+      expect(
+        PushRequestFactory.fromMessageData(data).verifySignature(token),
+        isFalse,
+      );
+    });
+
+    test('manipulated capabilities are rejected', () {
+      final data = server.createChallenge();
+      data['capabilities'] = jsonEncode({'decline_reason': false});
+      final request = PushRequestFactory.fromMessageData(data);
+
+      expect(request.verifySignature(token), isFalse);
+      expect(request.capabilitiesOf(token).isEmpty, isTrue);
+    });
+
+    test('a challenge signed by another P-256 server is rejected', () {
+      final attacker = FakePushServer.advertising();
+      enroll(attacker, ecdsa: true);
+
+      expect(
+        PushRequestFactory.fromMessageData(
+          attacker.createChallenge(),
+        ).verifySignature(token),
         isFalse,
       );
     });

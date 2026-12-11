@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.9.0] - Unreleased
+ - Added ECDSA P-256 keys for push tokens, used when the enrollment QR code of the server asks for them
+ - Added the key type (RSA or ECDSA) to the details of a push token
+ - Push token enrollment now tells the server which key algorithms the app supports
+ - Push token enrollment now fails right away when the server sends a damaged ECDSA key
+
 ## [4.8.2] - Unreleased
  - Added a "Home widget" entry to the settings to put a token on the home screen, the token list lets you link a token, or remove it from its widget
  - A token can now be on the home screen only once

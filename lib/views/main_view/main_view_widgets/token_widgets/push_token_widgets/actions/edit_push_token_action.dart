@@ -107,6 +107,7 @@ class EditPushTokenAction extends ConsumerSlideableAction {
     builder: (BuildContext context) {
       final pushUrl = TextEditingController(text: token.url.toString());
       final appLocalizations = AppLocalizations.of(context)!;
+      final keyTypeName = token.keyTypeName;
       return DefaultEditActionDialog(
         token: token,
         onSaveButtonPressed: ({required newLabel, newImageUrl}) async {
@@ -140,7 +141,9 @@ class EditPushTokenAction extends ConsumerSlideableAction {
           const SizedBox(height: 10),
           ExpansionTile(
             title: Text(
-              appLocalizations.publicKey,
+              keyTypeName == null
+                  ? appLocalizations.publicKey
+                  : '${appLocalizations.publicKey} ($keyTypeName)',
               style: Theme.of(context).textTheme.titleSmall,
               overflow: TextOverflow.fade,
               softWrap: false,

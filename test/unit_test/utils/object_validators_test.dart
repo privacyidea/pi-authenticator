@@ -169,6 +169,20 @@ void main() {
       );
     });
 
+    test('validate transforms once when no values are restricted', () {
+      var calls = 0;
+      final validator = OptionalObjectValidator<String>(
+        transformer: (v) {
+          calls++;
+          return '$v';
+        },
+      );
+
+      validate(value: 'hello', validator: validator, name: 'field');
+
+      expect(calls, 1);
+    });
+
     test('optional of optional returns same', () {
       final opt = ov.Validators.stringOptional;
       expect(opt.optional(), same(opt));

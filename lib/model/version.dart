@@ -86,21 +86,11 @@ class Version implements Comparable<Version> {
     return false;
   }
 
-  bool operator <=(dynamic other) {
-    if (other is! Version) return false;
-    if (major > other.major) return false;
-    if (minor > other.minor) return false;
-    if (patch > other.patch) return false;
-    return true;
-  }
+  bool operator <=(dynamic other) =>
+      other is Version && compareTo(other) <= 0;
 
-  bool operator >=(dynamic other) {
-    if (other is! Version) return false;
-    if (major < other.major) return false;
-    if (minor < other.minor) return false;
-    if (patch < other.patch) return false;
-    return true;
-  }
+  bool operator >=(dynamic other) =>
+      other is Version && compareTo(other) >= 0;
 
   @override
   int compareTo(Version other) {
