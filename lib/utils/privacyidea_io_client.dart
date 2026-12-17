@@ -124,6 +124,13 @@ class PrivacyideaIOClient {
           isRetry: true,
         ),
       );
+    } on OSError catch (e, _) {
+      Logger.warning('Network permission trigger failed', error: e.message);
+      showErrorStatusMessage(
+        message: (localization) => localization.connectionFailed,
+        details: (localization) => localization.checkYourNetwork,
+      );
+      return false;
     } catch (e, stack) {
       Logger.error(
         'Network permission trigger failed unexpectedly',
@@ -196,6 +203,9 @@ class PrivacyideaIOClient {
     } on ClientException catch (e, _) {
       Logger.warning('POST request failed', error: e.message);
       return ResponseBuilder.fromMessage(e.message);
+    } on OSError catch (e, _) {
+      Logger.warning('POST request failed', error: e.message);
+      return ResponseBuilder.fromStatusCode(520, mayHaveBeenDelivered: true);
     } catch (e, stack) {
       Logger.error(
         'POST request failed unexpectedly',
@@ -283,6 +293,9 @@ class PrivacyideaIOClient {
       Logger.warning('GET request failed', error: e.message);
       return ResponseBuilder.fromMessage(e.message);
     } on ClientException catch (e, _) {
+      Logger.warning('GET request failed', error: e.message);
+      return ResponseBuilder.fromMessage(e.message);
+    } on OSError catch (e, _) {
       Logger.warning('GET request failed', error: e.message);
       return ResponseBuilder.fromMessage(e.message);
     } catch (e, stack) {

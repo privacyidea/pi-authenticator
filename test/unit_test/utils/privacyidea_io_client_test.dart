@@ -598,6 +598,36 @@ void main() {
     });
 
     test(
+      'a raw OSError logs only a warning and stays possibly delivered',
+      () async {
+        final httpClient = _throwingClient(
+          const OSError('Bad file descriptor', 9),
+        );
+
+        final response = await _withHttpClient(
+          httpClient,
+          () => client.doPost(url: serverUrl(), body: {'a': 'b'}),
+        );
+
+        expect(response.statusCode, 520);
+        expect(response.body, 'Unknown Error');
+        expect(response.isConnectionFailure, isTrue);
+        expect(response.mayHaveBeenDelivered, isTrue);
+        expect(
+          logOutput.contains(printer.Level.warning, 'POST request failed'),
+          isTrue,
+        );
+        expect(
+          logOutput.contains(
+            printer.Level.error,
+            'POST request failed unexpectedly',
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
       'sslVerify true rejects bad certificates and false accepts them',
       () async {
         final strict = _throwingClient(StateError('stop'));
@@ -863,6 +893,36 @@ void main() {
     });
 
     test(
+      'a raw OSError returns a connection failure and logs only a warning',
+      () async {
+        final httpClient = _throwingClient(
+          const OSError('Bad file descriptor', 9),
+        );
+
+        final response = await _withHttpClient(
+          httpClient,
+          () => client.doGet(url: serverUrl(), parameters: {'a': 'b'}),
+        );
+
+        expect(response.statusCode, 520);
+        expect(response.body, 'Bad file descriptor');
+        expect(response.isConnectionFailure, isTrue);
+        expect(response.mayHaveBeenDelivered, isFalse);
+        expect(
+          logOutput.contains(printer.Level.warning, 'GET request failed'),
+          isTrue,
+        );
+        expect(
+          logOutput.contains(
+            printer.Level.error,
+            'GET request failed unexpectedly',
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
       'sslVerify true rejects bad certificates and false accepts them',
       () async {
         final strict = _throwingClient(StateError('stop'));
@@ -900,6 +960,39 @@ void main() {
       expect(userAgent, contains(Platform.operatingSystem));
       expect(userAgent, contains(_appVersion));
     });
+  });
+
+  group('PrivacyideaIOClient.triggerNetworkAccessPermission', () {
+    test(
+      'a raw OSError shows a connection failure without an error log',
+      () async {
+        final httpClient = _throwingClient(
+          const OSError('Bad file descriptor', 9),
+        );
+
+        final result = await _withHttpClient(
+          httpClient,
+          () => client.triggerNetworkAccessPermission(url: serverUrl()),
+        );
+
+        expect(result, isFalse);
+        expect(httpClient.openUrlCalls, 1);
+        expect(
+          logOutput.contains(
+            printer.Level.warning,
+            'Network permission trigger failed',
+          ),
+          isTrue,
+        );
+        expect(
+          logOutput.contains(
+            printer.Level.error,
+            'Network permission trigger failed unexpectedly',
+          ),
+          isFalse,
+        );
+      },
+    );
   });
 }
 
