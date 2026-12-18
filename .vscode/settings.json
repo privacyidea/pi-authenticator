@@ -1,0 +1,9 @@
+{
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/local_plugins/pi-authenticator-legacy/**"
+  ]
+}
