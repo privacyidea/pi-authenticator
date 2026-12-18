@@ -225,6 +225,7 @@ Future<void> _showNoBiometricDialog() async {
       content: Row(
         children: [
           IconButton(
+            tooltip: AppLocalizations.of(context)!.a11yOpenDeviceSettings,
             iconSize: 48,
             icon: const Icon(Symbols.fingerprint, size: 48),
             onPressed: () async {

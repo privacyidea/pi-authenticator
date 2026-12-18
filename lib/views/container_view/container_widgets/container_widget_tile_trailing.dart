@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:privacyidea_authenticator/model/extensions/enums/rollout_state_extension.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../model/enums/rollout_state.dart';
 import '../../../model/token_container.dart';
 import '../../../utils/logger.dart';
@@ -88,6 +89,7 @@ class ContainerWidgetTileTrailing extends ConsumerWidget {
         container.finalizationState == FinalizationState.notStarted) {
       return IntentButton(
         intent: ActionIntent.confirm,
+        semanticsLabel: AppLocalizations.of(context)!.a11yFinalizeContainer,
         onPressed: () async {
           await ref
               .read(tokenContainerProvider.notifier)

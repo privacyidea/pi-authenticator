@@ -30,26 +30,30 @@ class AddTokenManuallyRow extends StatelessWidget {
     super.key,
   });
 
+  // Merged so that a screen reader announces the field together with the
+  // label in front of it, instead of a field without a name.
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Flexible(
-        flex: 5,
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium,
-          overflow: TextOverflow.fade,
-          softWrap: false,
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          flex: 5,
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium,
+            overflow: TextOverflow.fade,
+            softWrap: false,
+          ),
         ),
-      ),
-      Flexible(
-        flex: 3,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 100),
-          child: child,
+        Flexible(
+          flex: 3,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 100),
+            child: child,
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }

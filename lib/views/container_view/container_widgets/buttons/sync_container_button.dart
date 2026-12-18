@@ -20,6 +20,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../model/enums/sync_state.dart';
 import '../../../../model/token_container.dart';
 import '../../../../utils/riverpod/riverpod_providers/generated_providers/token_container_notifier.dart';
@@ -48,6 +49,7 @@ class SyncContainerButton extends ConsumerWidget {
 
     return IntentButton(
       intent: ActionIntent.neutral,
+      semanticsLabel: AppLocalizations.of(context)!.sync,
       isLoading: currentContainer?.syncState == SyncState.syncing,
       onPressed: () async {
         final tokenState = await ref.read(tokenProvider.future);

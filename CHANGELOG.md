@@ -15,6 +15,11 @@
  - Fixed Google Authenticator exports failing to import entries whose name contains "?" or "#"
  - Fixed the same error message being shown over and over when an error repeats in quick succession, as with the QR scanner on iOS when the app was briefly put in the background
  - Fixed the app offering to send an error report on iOS when the connection to the server failed briefly, for example right after the app was opened again
+ - VoiceOver and TalkBack now name the scan button and the counter button of HOTP tokens, read a token as one entry, and offer to show its actions, which otherwise only appear by swiping
+ - VoiceOver and TalkBack now announce settings that cannot be used as disabled, no longer announce the arrow of each setting as an unnamed button, and name the fields and pages when adding a token manually
+ - VoiceOver and TalkBack now name the close button of dialogs, the paste button, the help button of the token export, the buttons of containers and the button that opens the device settings
+ - VoiceOver and TalkBack no longer announce the title of a dialog as its close button, and no longer read "Container Serial" before the name of a push token
+ - VoiceOver and TalkBack no longer announce a button as dimmed during the short pause after tapping it
  - Fixed VoiceOver on iOS not being able to read the app while screenshots are disallowed (#570)
  - An error message is now shown when the screenshot setting could not be changed (#570)
 

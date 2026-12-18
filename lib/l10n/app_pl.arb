@@ -10,8 +10,14 @@
   "@a11yCloseSearchTokensButton": {
     "description": "A11y label for the button to close the search tokens field."
   },
+  "@a11yFinalizeContainer": {
+    "description": "A11y label for the button that finishes setting up a container whose setup has not started or failed."
+  },
   "@a11yLicensesButton": {
     "description": "Title of the licenses screen."
+  },
+  "@a11yOpenDeviceSettings": {
+    "description": "A11y label for the button that opens the security settings of the device to set up biometric authentication."
   },
   "@a11yPushTokensButton": {
     "description": "A11y label for the push tokens button."
@@ -48,6 +54,9 @@
   },
   "@a11ySettingsButton": {
     "description": "Accessibility label for the button to open the settings page."
+  },
+  "@a11yShowActions": {
+    "description": "A11y label for the action that reveals the actions of a token, folder or container, which are otherwise shown by swiping."
   },
   "@accept": {
     "description": "Label for e.g. a button. Something gets accepted by the user."
@@ -1813,7 +1822,9 @@
   "a11yAddFolderButton": "Dodaj folder",
   "a11yAddTokenManuallyButton": "Dodaj token ręcznie",
   "a11yCloseSearchTokensButton": "Zamknij wyszukiwanie",
+  "a11yFinalizeContainer": "Zakończ konfigurację kontenera",
   "a11yLicensesButton": "Licencja",
+  "a11yOpenDeviceSettings": "Otwórz ustawienia urządzenia",
   "a11yPushTokensButton": "Tokeny push",
   "a11yScanQrCodeButton": "Skanowanie kodu QR",
   "a11yScanQrCodeViewActive": "Widok skanowania kodów QR. Cammera jest aktywna",
@@ -1824,6 +1835,7 @@
   "a11ySearchTokensButton": "Wyszukiwanie tokenów",
   "a11ySecondsUntilNextOTP": "{seconds} Sekundy do wygenerowania następnego OTP.",
   "a11ySettingsButton": "Ustawienia",
+  "a11yShowActions": "Pokaż akcje",
   "accept": "Potwierdzam",
   "addANewFolder": "Utwórz nowy folder",
   "addSystemInfo": "Dodaj informacje systemowe",

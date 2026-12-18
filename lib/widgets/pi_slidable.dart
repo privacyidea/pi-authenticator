@@ -18,10 +18,13 @@
  * limitations under the License.
  */
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:privacyidea_authenticator/utils/globals.dart';
+
+import '../l10n/app_localizations.dart';
 
 import '../views/main_view/main_view_widgets/token_widgets/slideable_action.dart';
 
@@ -83,17 +86,27 @@ class _PiSlidableState extends ConsumerState<PiSlidable>
 
     if (widget.actions.isEmpty) return childStack;
 
-    return ClipRRect(
-      child: Slidable(
-        controller: controller,
-        key: ValueKey('${widget.groupTag}-${widget.identifier}'),
-        groupTag: widget.groupTag,
-        endActionPane: ActionPane(
-          motion: const DrawerMotion(),
-          extentRatio: 1,
-          children: widget.actions,
+    // Screen reader users cannot swipe the actions into view, so they get an
+    // action that opens them. The actions are buttons a screen reader reaches
+    // once they are shown.
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(
+          label: AppLocalizations.of(context)!.a11yShowActions,
+        ): controller.openEndActionPane,
+      },
+      child: ClipRRect(
+        child: Slidable(
+          controller: controller,
+          key: ValueKey('${widget.groupTag}-${widget.identifier}'),
+          groupTag: widget.groupTag,
+          endActionPane: ActionPane(
+            motion: const DrawerMotion(),
+            extentRatio: 1,
+            children: widget.actions,
+          ),
+          child: childStack,
         ),
-        child: childStack,
       ),
     );
   }

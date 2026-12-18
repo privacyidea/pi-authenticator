@@ -67,6 +67,7 @@ class _SelectTokensDialogState extends ConsumerState<SelectExportTokensDialog> {
             ),
           ),
           IconButton(
+            tooltip: appLocalizations.selectTokensToExportHelpTitle,
             onPressed: _showHelpDialog,
             icon: Icon(
               Icons.help_outline_rounded,

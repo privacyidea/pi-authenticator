@@ -153,28 +153,32 @@ class _AddTokenManuallyViewState extends ConsumerState<AddTokenManuallyView> {
       ),
       body: SafeArea(
         child: Column(
-            children: [
-              PageViewIndicator(
+          children: [
+            PageViewIndicator(
+              controller: pageController,
+              icons: [Icon(Icons.edit), Icon(Icons.link)],
+              semanticLabels: [
+                AppLocalizations.of(context)!.enterDetailsForToken,
+                AppLocalizations.of(context)!.enterLink,
+              ],
+            ),
+            Expanded(
+              child: PageView(
                 controller: pageController,
-                icons: [Icon(Icons.edit), Icon(Icons.link)],
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                    child: page,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
+                    child: LinkInputView(),
+                  ),
+                ],
               ),
-              Expanded(
-                child: PageView(
-                  controller: pageController,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                      child: page,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-                      child: LinkInputView(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
       ),
     );
   }

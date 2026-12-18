@@ -44,6 +44,11 @@ class SettingsGroup extends StatelessWidget {
          'Only one of trailingIcon or trailingWidget can be set.',
        );
 
+  /// A trailing widget like a switch belongs to the title, so a screen reader
+  /// announces both as one element instead of a switch without a name.
+  Widget _mergeWithTrailingWidget(Widget tile) =>
+      trailingWidget == null ? tile : MergeSemantics(child: tile);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -71,33 +76,42 @@ class SettingsGroup extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   onPressed != null
-                      ? ListTile(
-                          dense: true,
-                          isThreeLine: false,
-                          onTap: isActive ? onPressed : null,
-                          title: Text(
-                            title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: isActive ? null : Colors.grey,
+                      ? _mergeWithTrailingWidget(
+                          ListTile(
+                            dense: true,
+                            isThreeLine: false,
+                            enabled: isActive,
+                            onTap: isActive ? onPressed : null,
+                            title: Text(
+                              title,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: isActive ? null : Colors.grey,
+                              ),
+                              overflow: TextOverflow.fade,
+                              softWrap: false,
                             ),
-                            overflow: TextOverflow.fade,
-                            softWrap: false,
-                          ),
-                          trailing: SizedBox(
-                            width: 48,
-                            child: trailingWidget != null
-                                ? Center(child: trailingWidget)
-                                : IntentButton.icon(
-                                    intent: ActionIntent.confirm,
-                                    onPressed: isActive ? onPressed : null,
-                                    icon:
-                                        trailingIcon ?? Icons.arrow_forward_ios,
-                                  ),
+                            trailing: SizedBox(
+                              width: 48,
+                              child: trailingWidget != null
+                                  ? Center(child: trailingWidget)
+                                  // The arrow does what tapping the row does,
+                                  // so a screen reader skips it.
+                                  : ExcludeSemantics(
+                                      child: IntentButton.icon(
+                                        intent: ActionIntent.confirm,
+                                        onPressed: isActive ? onPressed : null,
+                                        icon:
+                                            trailingIcon ??
+                                            Icons.arrow_forward_ios,
+                                      ),
+                                    ),
+                            ),
                           ),
                         )
                       : ListTile(
                           dense: true,
                           isThreeLine: false,
+                          enabled: isActive,
                           title: Text(
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(

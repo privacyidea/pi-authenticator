@@ -137,9 +137,13 @@ class _ImportTokensViewState extends ConsumerState<ImportTokensView> {
                           ),
                         ),
                       ),
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_forward_ios),
-                        onPressed: () => _onPressed(item),
+                      // Does what the app name next to it does, so a screen
+                      // reader skips it.
+                      child: ExcludeSemantics(
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_forward_ios),
+                          onPressed: () => _onPressed(item),
+                        ),
                       ),
                     ),
                   ),

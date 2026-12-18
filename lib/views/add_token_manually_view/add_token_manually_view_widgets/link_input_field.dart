@@ -81,6 +81,7 @@ class _LinkInputViewState extends ConsumerState<LinkInputView> {
           ),
           SizedBox(width: 8),
           IconButton(
+            tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
             icon: Icon(Icons.paste),
             onPressed: () async {
               ClipboardData? data = await Clipboard.getData('text/plain');
