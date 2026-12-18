@@ -39,7 +39,6 @@ class PushTokenWidgetTile extends ConsumerWidget {
       key: Key('${token.hashCode}TokenWidgetTile'),
       token: token,
       title: token.label,
-      semanticsLabel: AppLocalizations.of(context)!.containerSerial,
       trailing: FocusedItemAsOverlay(
         tooltipWhenFocused: AppLocalizations.of(
           context,

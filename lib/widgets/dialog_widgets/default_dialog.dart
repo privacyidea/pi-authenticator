@@ -117,10 +117,15 @@ class DefaultDialog extends ConsumerWidget {
             ),
           ),
           if (hasCloseButton)
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              icon: Icon(Icons.close, size: closeButtonSize),
-              onPressed: () => Navigator.of(context).pop(),
+            // The dialog puts its title into one semantics node, which would
+            // otherwise take in the button and announce the title as a button.
+            Semantics(
+              container: true,
+              child: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: Icon(Icons.close, size: closeButtonSize),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
         ],
       ),

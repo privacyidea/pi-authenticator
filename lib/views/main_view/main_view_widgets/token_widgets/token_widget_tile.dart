@@ -36,13 +36,15 @@ class TokenWidgetTile extends ConsumerWidget {
   final Widget? leading;
   final Widget? trailing;
   final Function()? onTap;
-  final String semanticsLabel;
+  /// What a screen reader announces before the title, which says what tapping
+  /// it does. Null when tapping the title does nothing.
+  final String? semanticsLabel;
   final Function()? titleOnTap;
 
   const TokenWidgetTile({
     required this.token,
     required this.title,
-    required this.semanticsLabel,
+    this.semanticsLabel,
     this.titleStyle,
     this.additionalSubtitles = const [],
     this.leading,

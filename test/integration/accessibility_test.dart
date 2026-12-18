@@ -25,8 +25,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:privacyidea_authenticator/model/enums/algorithms.dart';
 import 'package:privacyidea_authenticator/model/tokens/hotp_token.dart';
 import 'package:privacyidea_authenticator/views/main_view/main_view_widgets/token_widgets/hotp_token_widgets/hotp_token_widget_tile.dart';
+import 'package:privacyidea_authenticator/widgets/dialog_widgets/container_dialogs/container_rollout_dialog.dart';
+import 'package:privacyidea_authenticator/widgets/dialog_widgets/container_dialogs/container_send_device_infos_dialog.dart';
+import 'package:privacyidea_authenticator/widgets/dialog_widgets/container_dialogs/container_show_url_dialog.dart';
+import 'package:privacyidea_authenticator/widgets/dialog_widgets/push_request_dialogs/push_request_dialog.dart';
+import 'package:privacyidea_authenticator/widgets/dialog_widgets/push_request_dialogs/widgets/push_decline_confirm_dialog.dart';
 
 import 'harness/app_harness.dart';
+import 'harness/fake_container_server.dart';
+import 'harness/fake_push_endpoint.dart';
 
 /// What a screen reader gets from the main view: VoiceOver and TalkBack only
 /// see the semantics tree, so these tests check that tree.
@@ -47,10 +54,11 @@ void main() {
   }
 
   /// Every node of the tree whose own label is [label].
-  List<SemanticsNode> nodesLabeled(WidgetTester tester, String label) {
+  /// Every node of the semantics tree.
+  List<SemanticsNode> allNodes(WidgetTester tester) {
     final found = <SemanticsNode>[];
     bool visit(SemanticsNode node) {
-      if (node.label == label) found.add(node);
+      found.add(node);
       node.visitChildren(visit);
       return true;
     }
@@ -61,6 +69,10 @@ void main() {
     }
     return found;
   }
+
+  /// Every node of the tree whose own label is [label].
+  List<SemanticsNode> nodesLabeled(WidgetTester tester, String label) =>
+      allNodes(tester).where((node) => node.label == label).toList();
 
   appTest('every tappable element of the main view has a label', (app) async {
     final handle = app.tester.ensureSemantics();
@@ -177,6 +189,110 @@ void main() {
       expect(screenshots, hasLength(1));
       final flags = screenshots.single.getSemanticsData().flagsCollection;
       expect(flags.isToggled, isNot(Tristate.none));
+      handle.dispose();
+    },
+  );
+
+  Finder inDialog(Type dialog, Finder finder) =>
+      find.descendant(of: find.byType(dialog), matching: finder);
+
+  /// Lets a dialog finish opening, its semantics follow a frame later.
+  Future<void> settleDialog(AppHarness app) async {
+    for (var i = 0; i < 10; i++) {
+      await app.tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> expectAllLabeled(AppHarness app, String screen) => expectLater(
+    app.tester,
+    meetsGuideline(labeledTapTargetGuideline),
+    reason: screen,
+  );
+
+  appTest('every tappable element of a push request and of the push token view '
+      'has a label, and a push token is announced by its name', (app) async {
+    final handle = app.tester.ensureSemantics();
+    final push = FakePushEndpoint(FakePushServer.advertising(), app.backend);
+    app.storage.putToken(push.enrolledToken());
+    await app.storage.setPreference('KEY_HIDE_PUSH_TOKENS', true);
+    push.queueChallenge(title: 'VPN', question: 'Log in to the VPN?');
+    await app.start();
+
+    await app.pumpUntilFound(find.byType(PushDefaultDialog));
+    await settleDialog(app);
+    await expectAllLabeled(app, 'push request');
+    await app.tap(inDialog(PushDefaultDialog, find.text(l10n.decline)));
+    await app.pumpUntilFound(find.byType(PushDeclineConfirmDialog));
+    await settleDialog(app);
+    await expectAllLabeled(app, 'decline confirmation');
+    await app.tap(inDialog(PushDeclineConfirmDialog, find.text(l10n.yes)));
+    await app.pumpUntilGone(find.byType(PushDefaultDialog));
+    await app.tester.pumpAndSettle();
+
+    await app.tester.tap(find.bySemanticsLabel(l10n.a11yPushTokensButton));
+    await app.tester.pumpAndSettle();
+    await expectAllLabeled(app, 'push token view');
+    expect(
+      allNodes(
+        app.tester,
+      ).where((node) => node.label.contains(l10n.containerSerial)),
+      isEmpty,
+    );
+    handle.dispose();
+  });
+
+  appTest(
+    'every tappable element of the container dialogs and of the container '
+    'view has a label, and a dialog title is no close button',
+    (app) async {
+      final handle = app.tester.ensureSemantics();
+      final server = FakeContainerServer(
+        app.backend,
+        tokens: [
+          FakeContainerToken.hotp(
+            serial: 'OATH0001D00R',
+            secret: List.filled(20, 0x31),
+          ),
+        ],
+      );
+      await app.start();
+
+      app.platform.appLinks.open(server.registrationLink());
+      for (final (dialog, button) in [
+        (ContainerShowContainerUrlDialog, l10n.ok),
+        (ContainerSendDeviceInfosDialog, l10n.no),
+      ]) {
+        await app.pumpUntilFound(find.byType(dialog));
+        await settleDialog(app);
+        await expectAllLabeled(app, '$dialog');
+        await app.tap(inDialog(dialog, find.text(button)));
+      }
+
+      await app.pumpUntilFound(find.byType(ContainerSyncResultDialog));
+      await settleDialog(app);
+      await expectAllLabeled(app, 'sync result');
+      final nodes = allNodes(app.tester);
+      final close = nodes.where((n) => n.getSemanticsData().tooltip == 'Close');
+      expect(close, hasLength(1));
+      expect(close.single.getSemanticsData().flagsCollection.isButton, isTrue);
+      final title = nodes.where(
+        (n) => n.label.startsWith('Synchronise container'),
+      );
+      expect(title, hasLength(1));
+      expect(
+        title.single.getSemanticsData().flagsCollection.isButton,
+        isFalse,
+        reason: 'the title is announced as text, not as the close button',
+      );
+      await app.tap(inDialog(ContainerSyncResultDialog, find.text(l10n.ok)));
+      await app.pumpUntilGone(find.byType(ContainerSyncResultDialog));
+      await app.tester.pumpAndSettle();
+
+      await app.tester.tap(find.bySemanticsLabel(l10n.a11ySettingsButton));
+      await app.tester.pumpAndSettle();
+      await app.tester.tap(find.text(l10n.container));
+      await app.tester.pumpAndSettle();
+      await expectAllLabeled(app, 'container view');
       handle.dispose();
     },
   );

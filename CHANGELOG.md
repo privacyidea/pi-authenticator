@@ -18,6 +18,7 @@
  - VoiceOver and TalkBack now name the scan button and the counter button of HOTP tokens, read a token as one entry, and offer to show its actions, which otherwise only appear by swiping
  - VoiceOver and TalkBack now announce settings that cannot be used as disabled, no longer announce the arrow of each setting as an unnamed button, and name the fields and pages when adding a token manually
  - VoiceOver and TalkBack now name the close button of dialogs, the paste button, the help button of the token export, the buttons of containers and the button that opens the device settings
+ - VoiceOver and TalkBack no longer announce the title of a dialog as its close button, and no longer read "Container Serial" before the name of a push token
 
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token
