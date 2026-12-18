@@ -15,6 +15,7 @@
  - Fixed Google Authenticator exports failing to import entries whose name contains "?" or "#"
  - Fixed the same error message being shown over and over when an error repeats in quick succession, as with the QR scanner on iOS when the app was briefly put in the background
  - Fixed the app offering to send an error report on iOS when the connection to the server failed briefly, for example right after the app was opened again
+ - VoiceOver and TalkBack now name the scan button and the counter button of HOTP tokens, read a token as one entry, and offer to show its actions, which otherwise only appear by swiping
 
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token

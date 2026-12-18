@@ -183,11 +183,15 @@ class _MainViewTokensListState extends ConsumerState<MainViewTokensList> {
       return const NoTokenScreen();
     }
 
+    // Tapping beside the tokens only dismisses the keyboard and closes open
+    // actions. That is no action of its own for screen readers, which would
+    // otherwise announce an empty element over the whole list.
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
       },
       behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
       child: SlidableAutoCloseBehavior(
         child: Builder(
           builder: (innerContext) {
@@ -197,6 +201,7 @@ class _MainViewTokensListState extends ConsumerState<MainViewTokensList> {
                   controller.close();
                 }
               },
+              excludeFromSemantics: true,
               child: Stack(
                 children: [
                   Column(

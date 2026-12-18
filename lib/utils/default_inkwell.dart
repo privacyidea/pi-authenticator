@@ -25,10 +25,15 @@ class DefaultInkWell extends StatelessWidget {
   final VoidCallback? onTap;
   final bool highlight;
 
+  /// Whether the tap is hidden from screen readers and keyboard focus, for a
+  /// tap that only shows the ink ripple and does nothing a user would miss.
+  final bool excludeFromSemantics;
+
   const DefaultInkWell({
     required this.child,
     this.highlight = false,
     this.onTap,
+    this.excludeFromSemantics = false,
     super.key,
   });
 
@@ -43,6 +48,8 @@ class DefaultInkWell extends StatelessWidget {
         borderRadius: BorderRadius.all(Radius.circular(4)),
       ),
       onTap: onTap,
+      excludeFromSemantics: excludeFromSemantics,
+      canRequestFocus: !excludeFromSemantics,
       child: child,
     ),
   );

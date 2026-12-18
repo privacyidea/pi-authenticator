@@ -49,6 +49,9 @@
   "@a11ySettingsButton": {
     "description": "Accessibility label for the button to open the settings page."
   },
+  "@a11yShowActions": {
+    "description": "A11y label for the action that reveals the actions of a token, folder or container, which are otherwise shown by swiping."
+  },
   "@accept": {
     "description": "Label for e.g. a button. Something gets accepted by the user."
   },
@@ -1848,6 +1851,7 @@
   "a11ySearchTokensButton": "Search tokens",
   "a11ySecondsUntilNextOTP": "{seconds} Seconds until the next OTP will be generated.",
   "a11ySettingsButton": "Settings",
+  "a11yShowActions": "Show actions",
   "accept": "Accept",
   "addANewFolder": "Create new folder",
   "addSystemInfo": "Add system information",

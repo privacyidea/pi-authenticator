@@ -49,6 +49,9 @@
   "@a11ySettingsButton": {
     "description": "Accessibility label for the button to open the settings page."
   },
+  "@a11yShowActions": {
+    "description": "A11y label for the action that reveals the actions of a token, folder or container, which are otherwise shown by swiping."
+  },
   "@accept": {
     "description": "Label for e.g. a button. Something gets accepted by the user."
   },
@@ -1821,6 +1824,7 @@
   "a11ySearchTokensButton": "Token pencarian",
   "a11ySecondsUntilNextOTP": "{seconds} detik hingga OTP berikutnya dihasilkan.",
   "a11ySettingsButton": "Pengaturan",
+  "a11yShowActions": "Tampilkan tindakan",
   "accept": "Terima",
   "addANewFolder": "Membuat folder baru",
   "addSystemInfo": "Menambahkan informasi sistem",

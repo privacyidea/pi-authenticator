@@ -136,7 +136,13 @@ class _TokenWidgetBaseState extends ConsumerState<TokenWidgetBase> {
     if (draggingSortable == widget.token) return const SizedBox();
     final child = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: DefaultInkWell(onTap: () {}, child: widget.tile),
+      // The empty tap only shows the ripple. For a screen reader it would make
+      // the whole row an element of its own that announces nothing.
+      child: DefaultInkWell(
+        onTap: () {},
+        excludeFromSemantics: true,
+        child: widget.tile,
+      ),
     );
 
     if (draggingSortable != null) {

@@ -208,7 +208,12 @@ class _IntentButtonState extends State<IntentButton>
         : _buildStandardButton(context, dimensions);
 
     if (widget.semanticsLabel != null) {
-      return Semantics(label: widget.semanticsLabel, child: button);
+      // The button forms its own semantics node, so a plain Semantics around
+      // it would hand the label to the next node above instead. Merging puts
+      // label and button into one node.
+      return MergeSemantics(
+        child: Semantics(label: widget.semanticsLabel, child: button),
+      );
     }
     return button;
   }

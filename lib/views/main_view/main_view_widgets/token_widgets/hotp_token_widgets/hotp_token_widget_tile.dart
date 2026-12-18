@@ -83,14 +83,12 @@ class HOTPTokenWidgetTile extends ConsumerWidget {
           : TokenVisibilityShield(
               token: token,
               isHidden: token.isHidden,
-              child: Semantics(
-                label: AppLocalizations.of(context)!.increaseCounter,
-                child: IntentButton(
-                  intent: ActionIntent.neutral,
-                  cooldownMs: 1000,
-                  onPressed: () async => _updateOtpValue(),
-                  child: const FittedBox(child: Icon(size: 100, Icons.replay)),
-                ),
+              child: IntentButton(
+                intent: ActionIntent.neutral,
+                cooldownMs: 1000,
+                semanticsLabel: AppLocalizations.of(context)!.increaseCounter,
+                onPressed: () async => _updateOtpValue(),
+                child: const FittedBox(child: Icon(size: 100, Icons.replay)),
               ),
             ),
     ),
