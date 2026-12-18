@@ -16,6 +16,7 @@
  - Fixed the same error message being shown over and over when an error repeats in quick succession, as with the QR scanner on iOS when the app was briefly put in the background
  - Fixed the app offering to send an error report on iOS when the connection to the server failed briefly, for example right after the app was opened again
  - VoiceOver and TalkBack now name the scan button and the counter button of HOTP tokens, read a token as one entry, and offer to show its actions, which otherwise only appear by swiping
+ - VoiceOver and TalkBack now announce settings that cannot be used as disabled, no longer announce the arrow of each setting as an unnamed button, and name the fields and pages when adding a token manually
 
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token

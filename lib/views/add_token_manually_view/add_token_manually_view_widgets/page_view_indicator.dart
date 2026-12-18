@@ -23,11 +23,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class PageViewIndicator extends ConsumerStatefulWidget {
   final PageController controller;
   final List<Widget> icons;
+
+  /// What a screen reader announces for each page, in the order of [icons].
+  final List<String> semanticLabels;
+
   const PageViewIndicator({
     super.key,
     required this.controller,
     required this.icons,
-  });
+    required this.semanticLabels,
+  }) : assert(icons.length == semanticLabels.length);
 
   @override
   ConsumerState<PageViewIndicator> createState() =>
@@ -47,6 +52,15 @@ class _PageViewDotIndicatorState extends ConsumerState<PageViewIndicator> {
     });
   }
 
+  void _showPage(int page) {
+    final pageDifference = (page - _currentPage).abs();
+    widget.controller.animateToPage(
+      page,
+      duration: Duration(milliseconds: 200 * pageDifference + 150),
+      curve: Curves.easeInOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -58,27 +72,25 @@ class _PageViewDotIndicatorState extends ConsumerState<PageViewIndicator> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             for (int i = 0; i < widget.icons.length; i++) ...[
-              GestureDetector(
-                onTap: () {
-                  final pageDifference = (i - _currentPage).abs();
-                  widget.controller.animateToPage(
-                    i,
-                    duration: Duration(
-                      milliseconds: 200 * pageDifference + 150,
+              Semantics(
+                button: true,
+                selected: _currentPage == i,
+                label: widget.semanticLabels[i],
+                excludeSemantics: true,
+                onTap: () => _showPage(i),
+                child: GestureDetector(
+                  onTap: () => _showPage(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    width: _currentPage == i ? iconWidth * 2 : iconWidth,
+                    decoration: BoxDecoration(
+                      color: _currentPage == i
+                          ? Theme.of(context).primaryColor
+                          : Theme.of(context).disabledColor,
+                      borderRadius: BorderRadius.circular(99),
                     ),
-                    curve: Curves.easeInOut,
-                  );
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  width: _currentPage == i ? iconWidth * 2 : iconWidth,
-                  decoration: BoxDecoration(
-                    color: _currentPage == i
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).disabledColor,
-                    borderRadius: BorderRadius.circular(99),
+                    child: widget.icons[i],
                   ),
-                  child: widget.icons[i],
                 ),
               ),
               if (i < widget.icons.length - 1) SizedBox(width: space),

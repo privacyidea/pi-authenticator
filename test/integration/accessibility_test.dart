@@ -18,6 +18,8 @@
  * limitations under the License.
  */
 
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:privacyidea_authenticator/model/enums/algorithms.dart';
@@ -125,6 +127,56 @@ void main() {
           reason: label,
         );
       }
+      handle.dispose();
+    },
+  );
+
+  appTest(
+    'every tappable element of the settings and of the manual token entry '
+    'has a label',
+    (app) async {
+      final handle = app.tester.ensureSemantics();
+      await startWithHotpToken(app);
+
+      for (final page in [
+        l10n.a11ySettingsButton,
+        l10n.a11yAddTokenManuallyButton,
+      ]) {
+        await app.tester.tap(find.bySemanticsLabel(page));
+        await app.tester.pumpAndSettle();
+        await expectLater(
+          app.tester,
+          meetsGuideline(labeledTapTargetGuideline),
+          reason: page,
+        );
+        await app.tester.pageBack();
+        await app.tester.pumpAndSettle();
+      }
+      handle.dispose();
+    },
+  );
+
+  appTest(
+    'settings that cannot be used are announced as disabled, and a switch '
+    'with the name of its setting',
+    (app) async {
+      final handle = app.tester.ensureSemantics();
+      await startWithHotpToken(app);
+      await app.tester.tap(find.bySemanticsLabel(l10n.a11ySettingsButton));
+      await app.tester.pumpAndSettle();
+
+      // Without push tokens and containers there is nothing to open there.
+      for (final title in [l10n.pushToken, l10n.container]) {
+        final nodes = nodesLabeled(app.tester, title);
+        expect(nodes, hasLength(1), reason: title);
+        final flags = nodes.single.getSemanticsData().flagsCollection;
+        expect(flags.isEnabled, Tristate.isFalse, reason: title);
+      }
+
+      final screenshots = nodesLabeled(app.tester, l10n.allowScreenshotsTitle);
+      expect(screenshots, hasLength(1));
+      final flags = screenshots.single.getSemanticsData().flagsCollection;
+      expect(flags.isToggled, isNot(Tristate.none));
       handle.dispose();
     },
   );
