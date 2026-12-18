@@ -134,6 +134,9 @@ class PlatformFakes {
   final FakeLocalAuthentication localAuth = FakeLocalAuthentication();
   final FakeNotifications notifications = FakeNotifications();
   final List<MethodCall> noScreenshotCalls = [];
+
+  /// What the screenshot plugin reports for screenshotOn and screenshotOff.
+  bool noScreenshotResult = true;
   final List<MethodCall> platformCalls = [];
   String? clipboardText;
 
@@ -161,7 +164,7 @@ class PlatformFakes {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(noScreenshotChannel, (call) async {
       fakes.noScreenshotCalls.add(call);
-      return true;
+      return fakes.noScreenshotResult;
     });
     messenger.setMockMethodCallHandler(permissionChannel, (call) async {
       // PermissionStatus.granted

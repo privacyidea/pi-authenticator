@@ -23,6 +23,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../allow_screenshot_utils.dart';
 import '../../../logger.dart';
+import '../../../view_utils.dart';
 import 'settings_notifier.dart';
 
 part 'allow_screenshot_notifier.g.dart';
@@ -48,10 +49,12 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
     final allowScreenshot = await ref.watch(
       settingsProvider.selectAsync((settings) => settings.allowScreenshots),
     );
-    if (allowScreenshot) {
-      await this.screenshotUtils.allowScreenshots();
-    } else {
-      await this.screenshotUtils.disallowScreenshots();
+    final applied = allowScreenshot
+        ? await this.screenshotUtils.allowScreenshots()
+        : await this.screenshotUtils.disallowScreenshots();
+    if (!applied) {
+      // Only logged: a status message before the main view is never shown and would block later ones.
+      Logger.warning('The stored screenshot setting could not be applied', verbose: true);
     }
     return allowScreenshot;
   }
@@ -61,7 +64,9 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
   Future<bool> allowScreenshots() async {
     await _mutex.acquire();
     final success = await screenshotUtils.allowScreenshots();
-    if (success) {
+    if (!success) {
+      _showFailure();
+    } else {
       await future;
       await ref
           .read(settingsProvider.notifier)
@@ -76,7 +81,9 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
   Future<bool> disallowScreenshots() async {
     await _mutex.acquire();
     final success = await screenshotUtils.disallowScreenshots();
-    if (success) {
+    if (!success) {
+      _showFailure();
+    } else {
       await future;
       await ref
           .read(settingsProvider.notifier)
@@ -98,7 +105,11 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
           .updateState((state) => state.copyWith(allowScreenshots: !oldState));
       return !oldState;
     } else {
+      _showFailure();
       return oldState;
     }
   }
+
+  /// Shows and logs that the device did not take the screenshot setting.
+  void _showFailure() => showErrorStatusMessage(message: (l) => l.screenshotSettingFailed);
 }
