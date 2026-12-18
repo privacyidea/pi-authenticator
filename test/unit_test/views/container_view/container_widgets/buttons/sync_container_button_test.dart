@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:privacyidea_authenticator/l10n/app_localizations.dart';
 import 'package:privacyidea_authenticator/api/interfaces/container_api.dart';
 import 'package:privacyidea_authenticator/interfaces/repo/token_container_repository.dart';
 import 'package:privacyidea_authenticator/interfaces/repo/token_repository.dart';
@@ -89,6 +90,7 @@ void main() {
           hasFirebaseProvider.overrideWith((ref) => Future.value(true)),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: Scaffold(
             body: SyncContainerButton(
               isPreview: isPreview,

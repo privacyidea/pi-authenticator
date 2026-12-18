@@ -118,6 +118,7 @@ class DefaultDialog extends ConsumerWidget {
           ),
           if (hasCloseButton)
             IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               icon: Icon(Icons.close, size: closeButtonSize),
               onPressed: () => Navigator.of(context).pop(),
             ),

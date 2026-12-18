@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:privacyidea_authenticator/model/extensions/enums/sync_state_extension.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../../model/token_container.dart';
 import '../../../../utils/riverpod/riverpod_providers/generated_providers/token_container_notifier.dart';
 import '../../../../widgets/button_widgets/intent_button.dart';
@@ -47,6 +48,7 @@ class RolloverContainerTokensButton extends ConsumerWidget {
 
     return IntentButton(
       intent: ActionIntent.confirm,
+      semanticsLabel: AppLocalizations.of(context)!.renewSecretsButtonText,
       onPressed: canPress
           ? () => RolloverContainerTokensDialog.showDialog(context, container)
           : null,
