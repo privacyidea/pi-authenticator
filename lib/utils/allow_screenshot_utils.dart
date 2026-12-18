@@ -17,18 +17,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import 'package:screen_security/screen_security.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 
 import 'logger.dart';
 
 class AllowScreenshotUtils {
-  final _screenSecurity = ScreenSecurity();
-
   /// Enables the ability to take screenshots
   /// Returns true if the operation was successful
   Future<bool> allowScreenshots() async {
     try {
-      await _screenSecurity.disable();
+      await NoScreenshot.instance.screenshotOn();
       Logger.info("Screenshots allowed");
       return true;
     } catch (e, s) {
@@ -41,7 +39,7 @@ class AllowScreenshotUtils {
   /// Returns true if the operation was successful
   Future<bool> disallowScreenshots() async {
     try {
-      await _screenSecurity.enable();
+      await NoScreenshot.instance.screenshotOff();
       Logger.info("Screenshots not allowed");
       return true;
     } catch (e, s) {

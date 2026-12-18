@@ -82,7 +82,7 @@ dependencies:
   pointycastle: ^4.0.0
   protobuf: ^6.0.0
   riverpod_annotation: ^4.0.0
-  screen_security: ^1.1.0
+  no_screenshot: ^2.0.1
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.1
   zxing2: ^0.2.3
