@@ -1266,6 +1266,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2162,6 +2186,14 @@
   "patchNotesV4_6_0Improvement1": "Komponen internal telah diperbarui untuk menjaga keamanan dan memastikan kompatibilitas dengan perangkat terbaru.",
   "patchNotesV4_6_1BugFix1": "Perbaikan kesalahan pada panel ekspansi TokenFolder",
   "patchNotesV4_6_1Improvement1": "Memperbarui beberapa dependensi.",
+  "patchNotesV4_8_2BugFix1": "Memperbaiki VoiceOver di iOS yang tidak dapat membaca aplikasi saat tangkapan layar tidak diizinkan.",
+  "patchNotesV4_8_2BugFix2": "Memperbaiki widget beranda di Android yang menampilkan kode buram atau nama lama dari token yang telah diganti namanya.",
+  "patchNotesV4_8_2BugFix3": "Memperbaiki kode token terkunci yang disembunyikan lagi dan tidak dapat ditampilkan setelah kunci token dibuka.",
+  "patchNotesV4_8_2BugFix4": "Memperbaiki ekspor Google Authenticator yang gagal mengimpor entri dengan nama yang mengandung \"?\" atau \"#\".",
+  "patchNotesV4_8_2BugFix5": "Memperbaiki pesan kesalahan yang sama yang terus-menerus ditampilkan saat kesalahan berulang dengan cepat.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver dan TalkBack kini menyebutkan nama tombol, kolom input, dan dialog, serta dapat menjangkau tindakan token.",
+  "patchNotesV4_8_2Improvement2": "Widget beranda kini meminta konfirmasi sebelum token terkunci ditautkan, karena kodenya hanya ditampilkan di aplikasi.",
+  "patchNotesV4_8_2NewFeature1": "Menambahkan entri \"Widget beranda\" di pengaturan pada Android untuk menautkan token ke layar utama atau melepasnya.",
   "patchNotesV4_8_1BugFix1": "Memperbaiki kenaikan penghitung HOTP yang hilang saat kode dibuat secara beruntun dengan cepat.",
   "patchNotesV4_8_1BugFix2": "Memperbaiki token Steam yang tidak menggunakan langkah waktu saat ini untuk kodenya.",
   "patchNotesV4_8_1BugFix3": "Memperbaiki warna hitung mundur TOTP yang tidak diperbarui saat tema diubah.",

@@ -30,6 +30,20 @@ import 'current_route_observer.dart';
 Map<Version, Map<PatchNoteType, List<String>>> getLocalizedPatchNotes(
   AppLocalizations localizations,
 ) => {
+  const Version(4, 8, 2): {
+    PatchNoteType.bugFix: [
+      localizations.patchNotesV4_8_2BugFix1,
+      localizations.patchNotesV4_8_2BugFix2,
+      localizations.patchNotesV4_8_2BugFix3,
+      localizations.patchNotesV4_8_2BugFix4,
+      localizations.patchNotesV4_8_2BugFix5,
+    ],
+    PatchNoteType.improvement: [
+      localizations.patchNotesV4_8_2Improvement1,
+      localizations.patchNotesV4_8_2Improvement2,
+    ],
+    PatchNoteType.newFeature: [localizations.patchNotesV4_8_2NewFeature1],
+  },
   const Version(4, 8, 1): {
     PatchNoteType.bugFix: [
       localizations.patchNotesV4_8_1BugFix1,

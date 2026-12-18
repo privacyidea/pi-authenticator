@@ -1293,6 +1293,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2191,6 +2215,14 @@
   "patchNotesV4_6_0Improvement1": "Die internen Komponenten wurden aktualisiert, um die Sicherheit zu gewährleisten und die Kompatibilität mit den neuesten Geräten sicherzustellen.",
   "patchNotesV4_6_1BugFix1": "Fehler im expansion panel des TokenFolder behoben",
   "patchNotesV4_6_1Improvement1": "Mehrere Abhängigkeiten wurden aktualisiert.",
+  "patchNotesV4_8_2BugFix1": "VoiceOver unter iOS kann die App jetzt auch vorlesen, wenn Screenshots nicht erlaubt sind.",
+  "patchNotesV4_8_2BugFix2": "Das Home-Widget unter Android zeigt den Code wieder scharf und nach dem Umbenennen eines Tokens den neuen Namen an.",
+  "patchNotesV4_8_2BugFix3": "Der Code eines gesperrten Tokens bleibt nach dem Entsperren sichtbar.",
+  "patchNotesV4_8_2BugFix4": "Einträge aus Google-Authenticator-Exporten werden jetzt auch importiert, wenn ihr Name \"?\" oder \"#\" enthält.",
+  "patchNotesV4_8_2BugFix5": "Dieselbe Fehlermeldung wird nicht mehr ständig neu angezeigt, wenn sich ein Fehler schnell wiederholt.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver und TalkBack benennen jetzt Schaltflächen, Eingabefelder und Dialoge und können die Aktionen eines Tokens erreichen.",
+  "patchNotesV4_8_2Improvement2": "Das Home-Widget fragt jetzt nach einer Bestätigung, bevor ein gesperrter Token verlinkt wird, da dessen Code nur in der App angezeigt wird.",
+  "patchNotesV4_8_2NewFeature1": "Eintrag \"Home-Widget\" in den Einstellungen unter Android hinzugefügt, um einen Token mit dem Homescreen zu verlinken oder ihn zu entfernen.",
   "patchNotesV4_8_1BugFix1": "Ein Fehler wurde behoben, durch den HOTP-Zählerstände verloren gehen konnten, wenn Codes schnell hintereinander erzeugt wurden.",
   "patchNotesV4_8_1BugFix2": "Ein Fehler wurde behoben, durch den Steam-Token nicht den aktuellen Zeitschritt für ihre Codes verwendet haben.",
   "patchNotesV4_8_1BugFix3": "Ein Fehler wurde behoben, durch den sich die Farbe des TOTP-Countdowns beim Wechsel des Designs nicht angepasst hat.",

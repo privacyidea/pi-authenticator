@@ -1266,6 +1266,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2162,6 +2186,14 @@
   "patchNotesV4_6_0Improvement1": "Se han actualizado los componentes internos para mantener la seguridad y garantizar la compatibilidad con los dispositivos más recientes.",
   "patchNotesV4_6_1BugFix1": "Se ha corregido un error en el panel de expansión de TokenFolder.",
   "patchNotesV4_6_1Improvement1": "Se han actualizado varias dependencias.",
+  "patchNotesV4_8_2BugFix1": "Se ha corregido que VoiceOver en iOS no pudiera leer la aplicación mientras las capturas de pantalla no estaban permitidas.",
+  "patchNotesV4_8_2BugFix2": "Se ha corregido que el widget de inicio en Android mostrara un código borroso o el nombre antiguo de un token renombrado.",
+  "patchNotesV4_8_2BugFix3": "Se ha corregido que el código de un token bloqueado se volviera a ocultar, sin forma de mostrarlo, después de desbloquear el token.",
+  "patchNotesV4_8_2BugFix4": "Se ha corregido que no se importaran las entradas de las exportaciones de Google Authenticator cuyo nombre contiene \"?\" o \"#\".",
+  "patchNotesV4_8_2BugFix5": "Se ha corregido que el mismo mensaje de error se mostrara una y otra vez cuando un error se repite en rápida sucesión.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver y TalkBack ahora nombran los botones, los campos de entrada y los diálogos, y pueden acceder a las acciones de un token.",
+  "patchNotesV4_8_2Improvement2": "El widget de inicio ahora pide confirmación antes de enlazar un token bloqueado, porque su código solo se muestra en la aplicación.",
+  "patchNotesV4_8_2NewFeature1": "Se ha añadido la entrada \"Widget de inicio\" a la configuración en Android para enlazar un token con la pantalla de inicio o quitarlo.",
   "patchNotesV4_8_1BugFix1": "Se ha corregido la pérdida de incrementos del contador HOTP al generar códigos en rápida sucesión.",
   "patchNotesV4_8_1BugFix2": "Se ha corregido que los tokens de Steam no usaran el intervalo de tiempo actual para sus códigos.",
   "patchNotesV4_8_1BugFix3": "Se ha corregido que el color de la cuenta atrás TOTP no se actualizara al cambiar el tema.",

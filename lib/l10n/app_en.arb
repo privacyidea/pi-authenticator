@@ -1293,6 +1293,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2191,6 +2215,14 @@
   "patchNotesV4_6_0Improvement1": "Internal components have been updated to maintain security and ensure compatibility with the latest devices.",
   "patchNotesV4_6_1BugFix1": "Fixed an error with the expansion panel of the TokenFolder",
   "patchNotesV4_6_1Improvement1": "Updated several dependencies",
+  "patchNotesV4_8_2BugFix1": "Fixed VoiceOver on iOS not being able to read the app while screenshots are disallowed.",
+  "patchNotesV4_8_2BugFix2": "Fixed the home widget on Android showing a blurry code or the old name of a renamed token.",
+  "patchNotesV4_8_2BugFix3": "Fixed the code of a locked token being hidden again without a way to show it after the token was unlocked.",
+  "patchNotesV4_8_2BugFix4": "Fixed Google Authenticator exports failing to import entries whose name contains \"?\" or \"#\".",
+  "patchNotesV4_8_2BugFix5": "Fixed the same error message being shown over and over when an error repeats in quick succession.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver and TalkBack now name buttons, input fields and dialogs, and can reach the actions of a token.",
+  "patchNotesV4_8_2Improvement2": "The home widget now asks for confirmation before a locked token is linked, because its code is only shown in the app.",
+  "patchNotesV4_8_2NewFeature1": "Added a \"Home widget\" entry to the settings on Android to link a token to the home screen or remove it.",
   "patchNotesV4_8_1BugFix1": "Fixed HOTP counter increments getting lost when codes are generated in quick succession.",
   "patchNotesV4_8_1BugFix2": "Fixed Steam tokens not using the current time step for their codes.",
   "patchNotesV4_8_1BugFix3": "Fixed the color of the TOTP countdown not updating when the theme is changed.",

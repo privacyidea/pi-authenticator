@@ -1266,6 +1266,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2162,6 +2186,14 @@
   "patchNotesV4_6_0Improvement1": "Interní komponenty byly aktualizovány, aby byla zachována bezpečnost a zajištěna kompatibilita s nejnovějšími zařízeními.",
   "patchNotesV4_6_1BugFix1": "Opravena chyba v rozbalovacím panelu TokenFolder.",
   "patchNotesV4_6_1Improvement1": "Aktualizováno několik závislostí.",
+  "patchNotesV4_8_2BugFix1": "Opravena chyba, kdy VoiceOver v systému iOS nemohl číst aplikaci, pokud nebyly povoleny snímky obrazovky.",
+  "patchNotesV4_8_2BugFix2": "Opravena chyba, kdy domovský widget v systému Android zobrazoval rozmazaný kód nebo starý název přejmenovaného tokenu.",
+  "patchNotesV4_8_2BugFix3": "Opravena chyba, kdy se kód uzamčeného tokenu po odemčení znovu skryl a nebylo možné jej zobrazit.",
+  "patchNotesV4_8_2BugFix4": "Opravena chyba, kdy se z exportu Google Authenticator neimportovaly položky, jejichž název obsahuje \"?\" nebo \"#\".",
+  "patchNotesV4_8_2BugFix5": "Opravena chyba, kdy se při rychle se opakující chybě stále dokola zobrazovala stejná chybová zpráva.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver a TalkBack nyní pojmenovávají tlačítka, vstupní pole a dialogy a mají přístup k akcím tokenu.",
+  "patchNotesV4_8_2Improvement2": "Domovský widget nyní před propojením uzamčeného tokenu žádá o potvrzení, protože jeho kód se zobrazuje pouze v aplikaci.",
+  "patchNotesV4_8_2NewFeature1": "Do nastavení v systému Android byla přidána položka \"Domovský widget\" pro propojení tokenu s domovskou obrazovkou nebo jeho odebrání.",
   "patchNotesV4_8_1BugFix1": "Opravena chyba, kdy se při rychlém generování kódů za sebou mohlo ztratit navýšení čítače HOTP.",
   "patchNotesV4_8_1BugFix2": "Opravena chyba, kdy tokeny Steam nepoužívaly pro své kódy aktuální časový krok.",
   "patchNotesV4_8_1BugFix3": "Opravena chyba, kdy se barva odpočtu TOTP po změně motivu neaktualizovala.",

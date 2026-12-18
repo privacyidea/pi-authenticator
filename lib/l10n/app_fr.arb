@@ -1266,6 +1266,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2162,6 +2186,14 @@
   "patchNotesV4_6_0Improvement1": "Les composants internes ont été mis à jour afin de maintenir la sécurité et d'assurer la compatibilité avec les appareils les plus récents.",
   "patchNotesV4_6_1BugFix1": "Correction d'une erreur avec le panneau d'extension du TokenFolder",
   "patchNotesV4_6_1Improvement1": "Mise à jour de plusieurs dépendances.",
+  "patchNotesV4_8_2BugFix1": "Correction de VoiceOver sous iOS qui ne pouvait pas lire l'application lorsque les captures d'écran n'étaient pas autorisées.",
+  "patchNotesV4_8_2BugFix2": "Correction du widget d'accueil sous Android qui affichait un code flou ou l'ancien nom d'un jeton renommé.",
+  "patchNotesV4_8_2BugFix3": "Correction du code d'un jeton verrouillé qui était de nouveau masqué, sans possibilité de l'afficher, après le déverrouillage du jeton.",
+  "patchNotesV4_8_2BugFix4": "Correction de l'importation des exports Google Authenticator qui échouait pour les entrées dont le nom contient \"?\" ou \"#\".",
+  "patchNotesV4_8_2BugFix5": "Correction du même message d'erreur qui s'affichait sans cesse lorsqu'une erreur se répétait rapidement.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver et TalkBack nomment désormais les boutons, les champs de saisie et les boîtes de dialogue, et peuvent accéder aux actions d'un jeton.",
+  "patchNotesV4_8_2Improvement2": "Le widget d'accueil demande désormais une confirmation avant de lier un jeton verrouillé, car son code n'est affiché que dans l'application.",
+  "patchNotesV4_8_2NewFeature1": "Ajout d'une entrée \"Widget d'accueil\" dans les paramètres sous Android pour lier un jeton à l'écran d'accueil ou le retirer.",
   "patchNotesV4_8_1BugFix1": "Correction de la perte d'incréments du compteur HOTP lorsque des codes sont générés en succession rapide.",
   "patchNotesV4_8_1BugFix2": "Correction des jetons Steam qui n'utilisaient pas l'intervalle de temps actuel pour leurs codes.",
   "patchNotesV4_8_1BugFix3": "Correction de la couleur du compte à rebours TOTP qui ne se mettait pas à jour lors du changement de thème.",

@@ -1266,6 +1266,30 @@
   "@patchNotesV4_6_1Improvement1": {
     "description": "Patch notes for an improvement in version 4.6.1"
   },
+  "@patchNotesV4_8_2BugFix1": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix2": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix3": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix4": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2BugFix5": {
+    "description": "Patch notes for a bug fix in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement1": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2Improvement2": {
+    "description": "Patch notes for an improvement in version 4.8.2"
+  },
+  "@patchNotesV4_8_2NewFeature1": {
+    "description": "Patch notes for a new feature in version 4.8.2"
+  },
   "@patchNotesV4_8_1BugFix1": {
     "description": "Patch notes for a bug fix in version 4.8.1"
   },
@@ -2162,6 +2186,14 @@
   "patchNotesV4_6_0Improvement1": "Interne componenten zijn bijgewerkt om de veiligheid te waarborgen en compatibiliteit met de nieuwste apparaten te garanderen.",
   "patchNotesV4_6_1BugFix1": "Een fout in het uitbreidingspaneel van de TokenFolder is verholpen.",
   "patchNotesV4_6_1Improvement1": "Verschillende afhankelijkheden bijgewerkt",
+  "patchNotesV4_8_2BugFix1": "Probleem opgelost waarbij VoiceOver op iOS de app niet kon voorlezen zolang screenshots niet waren toegestaan.",
+  "patchNotesV4_8_2BugFix2": "Probleem opgelost waarbij de home-widget op Android een onscherpe code of de oude naam van een hernoemde token toonde.",
+  "patchNotesV4_8_2BugFix3": "Probleem opgelost waarbij de code van een vergrendelde token na het ontgrendelen weer werd verborgen en niet meer kon worden getoond.",
+  "patchNotesV4_8_2BugFix4": "Probleem opgelost waarbij items uit Google Authenticator-exports niet werden geïmporteerd als hun naam \"?\" of \"#\" bevat.",
+  "patchNotesV4_8_2BugFix5": "Probleem opgelost waarbij dezelfde foutmelding steeds opnieuw werd getoond wanneer een fout zich snel herhaalde.",
+  "patchNotesV4_8_2Improvement1": "VoiceOver en TalkBack benoemen nu knoppen, invoervelden en dialoogvensters en kunnen de acties van een token bereiken.",
+  "patchNotesV4_8_2Improvement2": "De home-widget vraagt nu om bevestiging voordat een vergrendelde token wordt gekoppeld, omdat de code alleen in de app wordt getoond.",
+  "patchNotesV4_8_2NewFeature1": "Optie \"Home-widget\" toegevoegd aan de instellingen op Android om een token aan het startscherm te koppelen of te verwijderen.",
   "patchNotesV4_8_1BugFix1": "Probleem opgelost waarbij verhogingen van de HOTP-teller verloren gingen als codes snel na elkaar werden gegenereerd.",
   "patchNotesV4_8_1BugFix2": "Probleem opgelost waarbij Steam-tokens niet de huidige tijdstap voor hun codes gebruikten.",
   "patchNotesV4_8_1BugFix3": "Probleem opgelost waarbij de kleur van de TOTP-aftelling niet werd bijgewerkt bij het wijzigen van het thema.",
