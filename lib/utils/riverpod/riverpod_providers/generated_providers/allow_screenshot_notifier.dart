@@ -23,6 +23,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../allow_screenshot_utils.dart';
 import '../../../logger.dart';
+import '../../../view_utils.dart';
 import 'settings_notifier.dart';
 
 part 'allow_screenshot_notifier.g.dart';
@@ -48,43 +49,45 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
     final allowScreenshot = await ref.watch(
       settingsProvider.selectAsync((settings) => settings.allowScreenshots),
     );
-    if (allowScreenshot) {
-      await this.screenshotUtils.allowScreenshots();
-    } else {
-      await this.screenshotUtils.disallowScreenshots();
+    final applied = allowScreenshot
+        ? await this.screenshotUtils.allowScreenshots()
+        : await this.screenshotUtils.disallowScreenshots();
+    if (!applied) {
+      // Only logged: a status message before the main view is never shown and would block later ones.
+      Logger.warning('The stored screenshot setting could not be applied', verbose: true);
     }
     return allowScreenshot;
   }
 
   /// Enables the ability to take screenshots and passes the new state to the settings provider
   /// Returns true if the operation was successful
-  Future<bool> allowScreenshots() async {
-    await _mutex.acquire();
+  Future<bool> allowScreenshots() => _mutex.protect(() async {
     final success = await screenshotUtils.allowScreenshots();
-    if (success) {
+    if (!success) {
+      _showFailure();
+    } else {
       await future;
       await ref
           .read(settingsProvider.notifier)
           .updateState((state) => state.copyWith(allowScreenshots: true));
     }
-    _mutex.release();
     return success;
-  }
+  });
 
   /// Disables the ability to take screenshots and passes the new state to the settings provider
   /// Returns true if the operation was successful
-  Future<bool> disallowScreenshots() async {
-    await _mutex.acquire();
+  Future<bool> disallowScreenshots() => _mutex.protect(() async {
     final success = await screenshotUtils.disallowScreenshots();
-    if (success) {
+    if (!success) {
+      _showFailure();
+    } else {
       await future;
       await ref
           .read(settingsProvider.notifier)
           .updateState((state) => state.copyWith(allowScreenshots: false));
     }
-    _mutex.release();
     return success;
-  }
+  });
 
   /// Toggles the ability to take screenshots and passes the new state to the settings provider
   /// Returns the new state if the operation was successful
@@ -98,7 +101,11 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
           .updateState((state) => state.copyWith(allowScreenshots: !oldState));
       return !oldState;
     } else {
+      _showFailure();
       return oldState;
     }
   }
+
+  /// Shows and logs that the device did not take the screenshot setting.
+  void _showFailure() => showErrorStatusMessage(message: (l) => l.screenshotSettingFailed);
 }

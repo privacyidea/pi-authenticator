@@ -1534,6 +1534,9 @@
   "@scanThisQrWithNewDevice": {
     "description": "Content of the token export dialog that shows the user the qr code."
   },
+  "@screenshotSettingFailed": {
+    "description": "Error message when the screenshot setting could not be applied on the device."
+  },
   "@secondsUntilNextOTP": {
     "description": "Semantics label for the animated countdown until the next OTP is generated."
   },
@@ -2261,6 +2264,7 @@
   "saveButton": "Speichern",
   "scanQrCode": "QR-Code scannen",
   "scanThisQrWithNewDevice": "Scannen Sie diesen QR-Code mit Ihrem neuen Gerät, um das Token zu importieren.",
+  "screenshotSettingFailed": "Die Screenshot-Einstellung konnte nicht geändert werden.",
   "secondsUntilNextOTP": "Sekunden bis zum nächsten OTP",
   "secretIsRequired": "Secret ist erforderlich",
   "secretKey": "Geheimer Schlüssel",

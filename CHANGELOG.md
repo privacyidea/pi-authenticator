@@ -9,7 +9,7 @@
  - Fixed the missing action icon of Steam tokens in the home widget
  - Fixed a home widget showing an error after its token was deleted, it now asks to link a token again
  - Fixed data of removed home widgets staying on the device
- - Fixed the code of a locked token being masked again without a way to show it, when the token was unlocked while its code was visible
+ - Fixed the code of a locked token being masked again without a way to show it, when the token was unlocked while its code was visible (#564)
  - The app icon on Android now has a blue background instead of a white one
  - Fixed pages opened from a link, like the token import, not reacting to taps while an introduction hint was shown
  - Fixed Google Authenticator exports failing to import entries whose name contains "?" or "#"
@@ -20,6 +20,8 @@
  - VoiceOver and TalkBack now name the close button of dialogs, the paste button, the help button of the token export, the buttons of containers and the button that opens the device settings
  - VoiceOver and TalkBack no longer announce the title of a dialog as its close button, and no longer read "Container Serial" before the name of a push token
  - VoiceOver and TalkBack no longer announce a button as dimmed during the short pause after tapping it
+ - Fixed VoiceOver on iOS not being able to read the app while screenshots are disallowed (#570)
+ - An error message is now shown when the screenshot setting could not be changed (#570)
 
 ## [4.8.1] - 2026.11.03
  - Push requests without a question from the server now show the issuer and account of the token
@@ -29,9 +31,9 @@
  - Server errors during container operations are now shown as error messages instead of causing a crash
 
 ## [4.8.0] - 2026.08.12
- - Added a visibility toggle to password fields
- - Added a hint to exclude the app from battery optimization to keep the home screen widget up to date
- - Added a reason to declined push requests, which is sent to the server
+ - Added a visibility toggle to password fields (#485)
+ - Added a hint to exclude the app from battery optimization to keep the home screen widget up to date (#367)
+ - Added a reason to declined push requests, which is sent to the server (#516)
  - Fixed flickering of the home screen widget on Android
  - Fixed the setting to close push requests automatically not being saved
  - Fixed enrolling tokens via container synchronization when a 'pia' enrollment URL is used
@@ -39,10 +41,10 @@
  - Updated the Android build to target SDK 36 and updated several dependencies
 
 ## [4.7.3] - 2026.05.28
- - Added an app-wide authentication method setting (PIN, biometrics, or either)
+ - Added an app-wide authentication method setting (PIN, biometrics, or either) (#491)
  - Added categories to the feedback form for more targeted feedback
- - Containers can now be deleted even if they are no longer registered or found on the server
- - Fixed an error when re-enrolling a container that was already finalized
+ - Containers can now be deleted even if they are no longer registered or found on the server (#500)
+ - Fixed an error when re-enrolling a container that was already finalized (#499)
  - Improved and localized error messages for server-side issues
  - Improved network error logging with more detailed information and correct log levels
 
@@ -68,24 +70,24 @@
  - Internal components have been updated to maintain security and ensure compatibility with the latest devices
 
 ## [4.5.3] - 2025.06.05
- - An issue has been fixed where the label of the push token was hidden when the token was locked
+ - An issue has been fixed where the label of the push token was hidden when the token was locked (#458)
  - The navigation bar is no longer superimposed over the app content on some devices
 
 ## [4.5.2] - 2025.04.25
- - Removed Push Token from the type selection of the "Add Token manually" scrren
+ - Removed Push Token from the type selection of the "Add Token manually" scrren (#453)
 
 ## [4.5.1] - 2025.04.07
  - Added setting to show/hide background image
- - Added setting to allow taking screenshots
- - TOTP token now changes color in the last 5 seconds to indicate end of period
+ - Added setting to allow taking screenshots (#449)
+ - TOTP token now changes color in the last 5 seconds to indicate end of period (#429)
  - Fixed some minor issues
 
 ## [4.5.0] - 2025.02.18
- - Now supports the privacyIDEA container system
+ - Now supports the privacyIDEA container system (#413)
  - Fixed some minor issues
 
 ## [4.4.0] - 2024.11.22
- - It is now possible to export tokens where it can be ensured that they are not privacyIDEA tokens.
+ - It is now possible to export tokens where it can be ensured that they are not privacyIDEA tokens. (#331)
    Currently, it cannot be ruled out that tokens added via the QR code scanner originate from privacyIDEA.
    The differentiation will be improved in future versions.
  - Added support for privacyIDEA's "require presence".
@@ -97,8 +99,8 @@
  - Added feedback option to the settings.
  - Push tokens can now be moved to a separate list to not clutter the main list, because there is no interaction with them like with other token types.
  - Introductions have been added to help new users get started.
- - You can now search for tokens by tapping the magnifying glass in the upper right corner.
- - Added HomeWidget token for Android 12 and later.
+ - You can now search for tokens by tapping the magnifying glass in the upper right corner. (#83)
+ - Added HomeWidget token for Android 12 and later. (#21)
 
 ## [4.2.3] - 2023-12-11
  - Fixed some minor issues
@@ -144,8 +146,8 @@
 ### Fixed
 - Fixed several causes for app crashes
 - Fixed scanning of QR codes which do not adhere strictly to the standard
-- Fixed cancellation of scanning process on iOS
-- Fixed a problem where each time the onboarding screen was closed, a new main screen was stacked on top the already existing one
+- Fixed cancellation of scanning process on iOS (#255)
+- Fixed a problem where each time the onboarding screen was closed, a new main screen was stacked on top the already existing one (#267)
 
 
 ## [4.0.0] - 2022-06-13
@@ -186,7 +188,7 @@
 
 - Changed error message on failing POST request (due to null values in body) to be more informative
 - Generalized custom method for GET requests and added error handling for parameters that are null
-- Automatic polling does not get deactivated if no push token exists
+- Automatic polling does not get deactivated if no push token exists (#218)
 - Made error reports more helpful by also reporting the error type besides it's own description
 
 ## [3.1.4] - 2021-07-22
@@ -197,10 +199,10 @@
 
 ### Changed
 
-- Changed android api target level to 30
-- Subject of error reports now start with version number
-- Enable automatic polling per default on all devices (to fix missing push challenges on iOS)
-- Reduced automatic polling interval to three (3) seconds
+- Changed android api target level to 30 (#175)
+- Subject of error reports now start with version number (#179)
+- Enable automatic polling per default on all devices (to fix missing push challenges on iOS) (#180)
+- Reduced automatic polling interval to three (3) seconds (#180)
 
 ### Fixed
 
@@ -212,15 +214,15 @@
 
 ### Added
 
-- Added support for poll-only tokens introduced in privacyIDEA v3.7.+
+- Added support for poll-only tokens introduced in privacyIDEA v3.7.+ (#158)
 - Added french translation, thanks to *NicolasB CD48*
 
 ### Changed
 
 - Removed error reporting on known exception when push tokens are used but no network connection is
   available
-- The issuer of tokens is shown additionally to its label
-- The issuer of tokens is parsed from the label part of the otpauth URI also
+- The issuer of tokens is shown additionally to its label (#162)
+- The issuer of tokens is parsed from the label part of the otpauth URI also (#162)
 
 ### Fixed
 
@@ -241,14 +243,14 @@
 
 ### Fixed
 
-- Fixed attempt ui update on non-existing elements
-- Fixed parsing of token issuer and label
+- Fixed attempt ui update on non-existing elements (#122)
+- Fixed parsing of token issuer and label (#126)
 
 ## [3.1.0] - 2021-02-09
 
 ### Added
 
-- Added error reporting to the application. Uncaught errors can be voluntarily send to support via
+- Added error reporting to the application. Uncaught errors can be voluntarily send to support via (#114)
   e-mail.
 
 ## [3.0.12] - 2021-02-09
@@ -259,32 +261,32 @@
 
 ### Changed
 
-- Notification with sound is shown when the app is open now too
-- Synchronized progress indicator of totp tokens
-- Migrating tokens from app versions prior to 3.0.0 is now a manual process accessible in the
+- Notification with sound is shown when the app is open now too (#104)
+- Synchronized progress indicator of totp tokens (#39)
+- Migrating tokens from app versions prior to 3.0.0 is now a manual process accessible in the (#115)
   settings
-- Synchronization of push tokens can be canceled
+- Synchronization of push tokens can be canceled (#111)
 
 ### Fixed
 
 - Fixed errors occurring by automatic migration of tokens from prior versions by removing automatic
   migration
-- Handle failing synchronization of push tokens by informing the user and closing the dialog
-- To prevent bugs, push settings are only accessible if at least one push token is fully enrolled
-- Uri encoded characters (e.g. @ as %40) are now correctly displayed for token labels
+- Handle failing synchronization of push tokens by informing the user and closing the dialog (#111)
+- To prevent bugs, push settings are only accessible if at least one push token is fully enrolled (#117)
+- Uri encoded characters (e.g. @ as %40) are now correctly displayed for token labels (#108)
 
 ## [3.0.8] - 2021-01-07
 
 ### Added
 
-- Automatic synchronization of push tokens
-- Manual synchronization of push tokens through apps settings
+- Automatic synchronization of push tokens (#84)
+- Manual synchronization of push tokens through apps settings (#84)
 - Added user agent property to network requests
-- User guide on app start, that explains some functionality
+- User guide on app start, that explains some functionality (#75)
 
 ### Changed
 
-- Changed logos in app from png to svg to better support different screen sizes
+- Changed logos in app from png to svg to better support different screen sizes (#97)
 
 ### Fixed
 

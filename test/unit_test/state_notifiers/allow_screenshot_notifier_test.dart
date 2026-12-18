@@ -27,6 +27,7 @@ import 'package:privacyidea_authenticator/model/riverpod_states/settings_state.d
 import 'package:privacyidea_authenticator/utils/riverpod/riverpod_providers/generated_providers/allow_screenshot_notifier.dart';
 import 'package:privacyidea_authenticator/utils/riverpod/riverpod_providers/generated_providers/settings_notifier.dart';
 
+import '../../log_file.dart';
 import '../../tests_app_wrapper.mocks.dart';
 
 void main() {
@@ -39,6 +40,11 @@ void _testAllowScreenshotNotifier() {
   late AllowScreenshotNotifier notifier;
   late ProviderContainer container;
   late SettingsState settingsState;
+  late LogFile logFile;
+
+  setUpAll(() async => logFile = await LogFile.setUp());
+
+  tearDownAll(() => logFile.tearDown());
 
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -251,4 +257,16 @@ void _testAllowScreenshotNotifier() {
       expect(newAllowScreenshots, false);
     },
   );
+
+  test('a failed apply of the stored setting is in the log file', () async {
+    await logFile.clear();
+
+    final allowScreenshots = await container.read(allowScreenshotProvider.future);
+
+    expect(allowScreenshots, false);
+    expect(
+      await logFile.entriesContaining('The stored screenshot setting could not be applied'),
+      hasLength(1),
+    );
+  });
 }

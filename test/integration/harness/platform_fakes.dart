@@ -122,7 +122,7 @@ class FakeNotifications extends FlutterLocalNotificationsPlatform {
 /// Answers every plugin channel the app touches on its way to the main view
 /// and records what was asked, so a test can assert on it.
 class PlatformFakes {
-  static const screenshotChannel = MethodChannel(
+  static const noScreenshotChannel = MethodChannel(
     'com.flutterplaza.no_screenshot_methods',
   );
   static const permissionChannel = MethodChannel(
@@ -133,7 +133,10 @@ class PlatformFakes {
   final FakeConnectivity connectivity = FakeConnectivity();
   final FakeLocalAuthentication localAuth = FakeLocalAuthentication();
   final FakeNotifications notifications = FakeNotifications();
-  final List<MethodCall> screenshotCalls = [];
+  final List<MethodCall> noScreenshotCalls = [];
+
+  /// What the screenshot plugin reports for screenshotOn and screenshotOff.
+  bool noScreenshotResult = true;
   final List<MethodCall> platformCalls = [];
   String? clipboardText;
 
@@ -159,9 +162,9 @@ class PlatformFakes {
 
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(screenshotChannel, (call) async {
-      fakes.screenshotCalls.add(call);
-      return true;
+    messenger.setMockMethodCallHandler(noScreenshotChannel, (call) async {
+      fakes.noScreenshotCalls.add(call);
+      return fakes.noScreenshotResult;
     });
     messenger.setMockMethodCallHandler(permissionChannel, (call) async {
       // PermissionStatus.granted
@@ -192,7 +195,7 @@ class PlatformFakes {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final channel in [
-      screenshotChannel,
+      noScreenshotChannel,
       permissionChannel,
       SystemChannels.platform,
     ]) {

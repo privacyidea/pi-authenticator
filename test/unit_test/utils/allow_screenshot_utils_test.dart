@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:privacyidea_authenticator/utils/allow_screenshot_utils.dart';
@@ -49,11 +50,26 @@ void main() {
       expect(await AllowScreenshotUtils().toggleAllowScreenshots(false), isFalse);
     });
 
-    test('returns true even if the plugin reports false (bool is not passed through)', () async {
+    test('on iOS returns true even if the plugin reports false', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       pluginResult = false;
       expect(await AllowScreenshotUtils().allowScreenshots(), isTrue);
       expect(await AllowScreenshotUtils().disallowScreenshots(), isTrue);
-      expect(calls, ['screenshotOn', 'screenshotOff']);
+      expect(await AllowScreenshotUtils().toggleAllowScreenshots(true), isTrue);
+      expect(await AllowScreenshotUtils().toggleAllowScreenshots(false), isTrue);
+      expect(calls, ['screenshotOn', 'screenshotOff', 'screenshotOff', 'screenshotOn']);
+    });
+
+    test('on Android returns the plugin result false', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      pluginResult = false;
+      expect(await AllowScreenshotUtils().allowScreenshots(), isFalse);
+      expect(await AllowScreenshotUtils().disallowScreenshots(), isFalse);
+      expect(await AllowScreenshotUtils().toggleAllowScreenshots(true), isFalse);
+      expect(await AllowScreenshotUtils().toggleAllowScreenshots(false), isFalse);
+      expect(calls, ['screenshotOn', 'screenshotOff', 'screenshotOff', 'screenshotOn']);
     });
   });
 }

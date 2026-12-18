@@ -1507,6 +1507,9 @@
   "@scanThisQrWithNewDevice": {
     "description": "Content of the token export dialog that shows the user the qr code."
   },
+  "@screenshotSettingFailed": {
+    "description": "Error message when the screenshot setting could not be applied on the device."
+  },
   "@secondsUntilNextOTP": {
     "description": "Semantics label for the animated countdown until the next OTP is generated."
   },
@@ -2232,6 +2235,7 @@
   "saveButton": "Simpan",
   "scanQrCode": "Pindai Kode QR",
   "scanThisQrWithNewDevice": "Pindai kode QR ini dengan perangkat baru Anda untuk mengimpor token.",
+  "screenshotSettingFailed": "Pengaturan tangkapan layar tidak dapat diubah.",
   "secondsUntilNextOTP": "Detik hingga OTP berikutnya",
   "secretIsRequired": "Rahasia diperlukan",
   "secretKey": "Kunci rahasia",
