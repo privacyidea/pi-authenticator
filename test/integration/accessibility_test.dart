@@ -20,6 +20,8 @@
 
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:privacyidea_authenticator/model/enums/algorithms.dart';
@@ -34,6 +36,7 @@ import 'package:privacyidea_authenticator/widgets/dialog_widgets/push_request_di
 import 'harness/app_harness.dart';
 import 'harness/fake_container_server.dart';
 import 'harness/fake_push_endpoint.dart';
+import 'harness/voice_over_recorder.dart';
 
 /// What a screen reader gets from the main view: VoiceOver and TalkBack only
 /// see the semantics tree, so these tests check that tree.
@@ -99,6 +102,38 @@ void main() {
         expect(nodes.single.rect.width, lessThan(200), reason: label);
       }
       handle.dispose();
+    },
+  );
+
+  appTest(
+    'increasing the counter tells VoiceOver nothing, it only reads the tapped '
+    'button again',
+    (app) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await startWithHotpToken(app);
+      // The screen still slides in after the start.
+      await app.settle();
+      final voiceOver = VoiceOverRecorder(app.tester);
+      int counter() => (app.tokenState.tokens.single as HOTPToken).counter;
+
+      // VoiceOver reads a button again after a double tap on its own, see
+      // https://github.com/flutter/flutter/issues/198855, which tells that the
+      // tap worked. Anything iOS is told on top would cut that off.
+      for (var increase = 1; increase <= 3; increase++) {
+        voiceOver.doubleTap(find.semantics.byLabel(l10n.increaseCounter));
+        await app.pumpUntil(() => counter() == increase);
+        // Frame by frame through the cooldown, iOS gets every one of them.
+        for (var frame = 0; frame < 12; frame++) {
+          await app.tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      expect(voiceOver.events, [
+        for (var increase = 1; increase <= 3; increase++)
+          'reads "${l10n.increaseCounter}", button',
+      ]);
+      voiceOver.dispose();
+      debugDefaultTargetPlatformOverride = null;
     },
   );
 
