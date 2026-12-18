@@ -95,6 +95,11 @@ class _IntentButtonState extends State<IntentButton>
     with SingleTickerProviderStateMixin {
   bool _isInternalLoading = false;
   bool _isCooldown = false;
+
+  /// Whether a screen reader still gets the button as usable in a cooldown.
+  /// It outlasts the cooldown by a frame, because the button only becomes
+  /// focusable again a frame after it is usable again.
+  bool _keepsSemanticsInCooldown = false;
   late int _currentDelay;
   late AnimationController _animation;
   Timer? _cooldownTimer;
@@ -163,7 +168,10 @@ class _IntentButtonState extends State<IntentButton>
     if (mounted) {
       setState(() {
         if (isFuture) _isInternalLoading = true;
-        if (widget.cooldownMs > 0) _isCooldown = true;
+        if (widget.cooldownMs > 0) {
+          _isCooldown = true;
+          _keepsSemanticsInCooldown = true;
+        }
       });
     }
 
@@ -180,9 +188,13 @@ class _IntentButtonState extends State<IntentButton>
     if (widget.cooldownMs > 0 && mounted) {
       _cooldownTimer?.cancel();
       _cooldownTimer = Timer(Duration(milliseconds: widget.cooldownMs), () {
-        if (mounted) {
-          setState(() => _isCooldown = false);
-        }
+        if (!mounted) return;
+        setState(() => _isCooldown = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_isCooldown) {
+            setState(() => _keepsSemanticsInCooldown = false);
+          }
+        });
       });
     } else if (mounted) {
       setState(() => _isCooldown = false);
@@ -207,15 +219,25 @@ class _IntentButtonState extends State<IntentButton>
         ? _buildIconButton(context, dimensions)
         : _buildStandardButton(context, dimensions);
 
-    if (widget.semanticsLabel != null) {
-      // The button forms its own semantics node, so a plain Semantics around
-      // it would hand the label to the next node above instead. Merging puts
-      // label and button into one node.
-      return MergeSemantics(
-        child: Semantics(label: widget.semanticsLabel, child: button),
-      );
-    }
-    return button;
+    // The cooldown after a tap greys the button out. For a screen reader the
+    // button stays unchanged instead: VoiceOver reads a focused button again
+    // whenever it changes, which says "dimmed" once it is usable again and
+    // pushes other announcements aside. A tap in the cooldown does nothing.
+    final isCoolingDown = _keepsSemanticsInCooldown && widget.onPressed != null;
+    if (widget.semanticsLabel == null && !isCoolingDown) return button;
+    // The button forms its own semantics node, so a plain Semantics around it
+    // would hand its properties to the next node above instead. Merging puts
+    // them and the button into one node.
+    return MergeSemantics(
+      child: Semantics(
+        label: widget.semanticsLabel,
+        enabled: isCoolingDown ? true : null,
+        focusable: isCoolingDown ? true : null,
+        onTap: isCoolingDown ? () {} : null,
+        onFocus: isCoolingDown ? () {} : null,
+        child: button,
+      ),
+    );
   }
 
   Widget _buildStandardButton(BuildContext context, AppDimensions dimensions) {

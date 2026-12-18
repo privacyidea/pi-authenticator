@@ -103,6 +103,45 @@ void main() {
   );
 
   appTest(
+    'the cooldown after increasing the counter does not change the button '
+    'for a screen reader',
+    (app) async {
+      final handle = app.tester.ensureSemantics();
+      await startWithHotpToken(app);
+
+      // VoiceOver reads the focused button again whenever it changes.
+      SemanticsData button() => app.tester
+          .getSemantics(find.bySemanticsLabel(l10n.increaseCounter))
+          .getSemanticsData();
+      final before = button();
+
+      await app.tester.tap(find.bySemanticsLabel(l10n.increaseCounter));
+      await app.pumpUntil(
+        () => (app.tokenState.tokens.single as HOTPToken).counter == 1,
+      );
+      await app.tester.pump();
+
+      // Still in the cooldown of one second.
+      expect(button().flagsCollection, before.flagsCollection);
+      expect(button().actions, before.actions);
+      expect(button().label, before.label);
+
+      // A tap in the cooldown does nothing.
+      await app.tester.tap(find.bySemanticsLabel(l10n.increaseCounter));
+      await app.tester.pump();
+      expect((app.tokenState.tokens.single as HOTPToken).counter, 1);
+
+      // Frame by frame through the end of the cooldown, iOS gets every frame.
+      for (var frame = 0; frame < 20; frame++) {
+        await app.tester.pump(const Duration(milliseconds: 100));
+        expect(button().flagsCollection, before.flagsCollection);
+        expect(button().actions, before.actions, reason: 'frame $frame');
+      }
+      handle.dispose();
+    },
+  );
+
+  appTest(
     'a screen reader opens the actions of a token, which it cannot swipe',
     (app) async {
       final handle = app.tester.ensureSemantics();
