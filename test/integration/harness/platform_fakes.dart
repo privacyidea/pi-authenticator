@@ -122,7 +122,9 @@ class FakeNotifications extends FlutterLocalNotificationsPlatform {
 /// Answers every plugin channel the app touches on its way to the main view
 /// and records what was asked, so a test can assert on it.
 class PlatformFakes {
-  static const screenSecurityChannel = MethodChannel('kidpech_screen_security');
+  static const screenshotChannel = MethodChannel(
+    'com.flutterplaza.no_screenshot_methods',
+  );
   static const permissionChannel = MethodChannel(
     'flutter.baseflow.com/permissions/methods',
   );
@@ -131,7 +133,7 @@ class PlatformFakes {
   final FakeConnectivity connectivity = FakeConnectivity();
   final FakeLocalAuthentication localAuth = FakeLocalAuthentication();
   final FakeNotifications notifications = FakeNotifications();
-  final List<MethodCall> screenSecurityCalls = [];
+  final List<MethodCall> screenshotCalls = [];
   final List<MethodCall> platformCalls = [];
   String? clipboardText;
 
@@ -157,8 +159,8 @@ class PlatformFakes {
 
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(screenSecurityChannel, (call) async {
-      fakes.screenSecurityCalls.add(call);
+    messenger.setMockMethodCallHandler(screenshotChannel, (call) async {
+      fakes.screenshotCalls.add(call);
       return true;
     });
     messenger.setMockMethodCallHandler(permissionChannel, (call) async {
@@ -190,7 +192,7 @@ class PlatformFakes {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final channel in [
-      screenSecurityChannel,
+      screenshotChannel,
       permissionChannel,
       SystemChannels.platform,
     ]) {
