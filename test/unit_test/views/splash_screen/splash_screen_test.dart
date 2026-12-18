@@ -395,6 +395,33 @@ void main() {
       expect(observer.mainViewNavigations, 1);
     });
 
+    testWidgets(
+      'waits for the screenshot setting before navigating when other loading fails early',
+      (tester) async {
+        final screenshotApplied = Completer<bool>();
+        addTearDown(() {
+          if (!screenshotApplied.isCompleted) screenshotApplied.complete(false);
+        });
+        await pumpSplash(
+          tester,
+          allowScreenshot: () => screenshotApplied.future,
+          folderRepo: _FakeFolderRepository(
+            () async => throw Exception('folders'),
+          ),
+        );
+        await finishSplash(tester);
+
+        expect(find.byKey(_mainKey), findsNothing);
+        expect(observer.mainViewNavigations, 0);
+
+        screenshotApplied.complete(false);
+        await finishSplash(tester);
+
+        expect(find.byKey(_mainKey), findsOneWidget);
+        expect(observer.mainViewNavigations, 1);
+      },
+    );
+
     testWidgets('navigates once when the container sync throws', (
       tester,
     ) async {

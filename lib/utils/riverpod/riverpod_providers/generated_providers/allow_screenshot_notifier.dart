@@ -61,8 +61,7 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
 
   /// Enables the ability to take screenshots and passes the new state to the settings provider
   /// Returns true if the operation was successful
-  Future<bool> allowScreenshots() async {
-    await _mutex.acquire();
+  Future<bool> allowScreenshots() => _mutex.protect(() async {
     final success = await screenshotUtils.allowScreenshots();
     if (!success) {
       _showFailure();
@@ -72,14 +71,12 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
           .read(settingsProvider.notifier)
           .updateState((state) => state.copyWith(allowScreenshots: true));
     }
-    _mutex.release();
     return success;
-  }
+  });
 
   /// Disables the ability to take screenshots and passes the new state to the settings provider
   /// Returns true if the operation was successful
-  Future<bool> disallowScreenshots() async {
-    await _mutex.acquire();
+  Future<bool> disallowScreenshots() => _mutex.protect(() async {
     final success = await screenshotUtils.disallowScreenshots();
     if (!success) {
       _showFailure();
@@ -89,9 +86,8 @@ class AllowScreenshotNotifier extends _$AllowScreenshotNotifier {
           .read(settingsProvider.notifier)
           .updateState((state) => state.copyWith(allowScreenshots: false));
     }
-    _mutex.release();
     return success;
-  }
+  });
 
   /// Toggles the ability to take screenshots and passes the new state to the settings provider
   /// Returns the new state if the operation was successful

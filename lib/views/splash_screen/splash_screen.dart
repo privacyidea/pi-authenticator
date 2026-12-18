@@ -86,6 +86,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
     if (!mounted) return;
 
+    // An early error above ends the wait before the stored screenshot setting
+    // was applied. The main view must not show before that.
+    try {
+      await ref.read(allowScreenshotProvider.future);
+    } catch (e, s) {
+      Logger.error(
+        'Error while applying the screenshot setting.',
+        error: e,
+        stackTrace: s,
+      );
+    }
+    if (!mounted) return;
+
     try {
       final tokenState = await ref.read(tokenProvider.future);
       if (mounted) unawaited(_syncContainers(tokenState));
