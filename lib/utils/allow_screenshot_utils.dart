@@ -17,18 +17,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import 'package:screen_security/screen_security.dart';
+import 'package:flutter/foundation.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 
 import 'logger.dart';
 
 class AllowScreenshotUtils {
-  final _screenSecurity = ScreenSecurity();
+  /// The plugin reports false on Android only when FLAG_SECURE could not be
+  /// changed. On iOS it also reports false on a Mac host and before the first
+  /// window exists, so the result is ignored there.
+  bool _failedOnAndroid(bool result) => defaultTargetPlatform == TargetPlatform.android && !result;
 
   /// Enables the ability to take screenshots
   /// Returns true if the operation was successful
   Future<bool> allowScreenshots() async {
     try {
-      await _screenSecurity.disable();
+      final result = await NoScreenshot.instance.screenshotOn();
+      if (_failedOnAndroid(result)) return false;
       Logger.info("Screenshots allowed");
       return true;
     } catch (e, s) {
@@ -41,7 +46,8 @@ class AllowScreenshotUtils {
   /// Returns true if the operation was successful
   Future<bool> disallowScreenshots() async {
     try {
-      await _screenSecurity.enable();
+      final result = await NoScreenshot.instance.screenshotOff();
+      if (_failedOnAndroid(result)) return false;
       Logger.info("Screenshots not allowed");
       return true;
     } catch (e, s) {
