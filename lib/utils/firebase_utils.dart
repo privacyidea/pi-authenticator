@@ -170,6 +170,18 @@ class FirebaseUtils {
       FirebaseMessaging.onMessage.listen(foregroundHandler);
       FirebaseMessaging.onBackgroundMessage(backgroundHandler);
 
+      // Handle the message that opened the app itself. Without this, a push
+      // notification tapped while the app is killed (cold start) or in the
+      // background (warm start) is silently dropped and the challenge dialog
+      // never appears.
+      FirebaseMessaging.onMessageOpenedApp.listen(foregroundHandler);
+      final initialMessage =
+          await FirebaseMessaging.instance.getInitialMessage();
+      if (initialMessage != null) {
+        Logger.info('Handling message that opened the app');
+        await foregroundHandler(initialMessage);
+      }
+
       try {
         String? firebaseToken = await getFBToken();
 
