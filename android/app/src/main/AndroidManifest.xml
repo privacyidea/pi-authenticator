@@ -27,6 +27,11 @@
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true"
         android:requestLegacyExternalStorage="true">
+        <!-- Route FCM-displayed notifications to the high-importance channel
+             created in PiApplication so they appear as heads-up banners. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="pi_push_auth" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
