@@ -39,10 +39,10 @@ class PiApplication : Application() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             PUSH_NOTIFICATION_CHANNEL_ID,
-            "Autoryzacja push",
+            "Push authentication",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Powiadomienia o żądaniach logowania"
+            description = "Sign-in requests requiring confirmation"
             enableLights(true)
         }
         manager.createNotificationChannel(channel)
